@@ -2,10 +2,14 @@ function trimTrailingSlash(url: string): string {
   return url.replace(/\/+$/, '');
 }
 
-function getEnvVar(key: string): string {
+function getEnvVar(key: 'VITE_API_BASE_URL' | 'VITE_WS_BASE_URL'): string {
   try {
-    const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
-    return typeof env?.[key] === 'string' ? env[key].trim() : '';
+    // Use direct literal property reads so Vite statically inlines them in production builds.
+    const raw =
+      key === 'VITE_API_BASE_URL'
+        ? import.meta.env.VITE_API_BASE_URL
+        : import.meta.env.VITE_WS_BASE_URL;
+    return typeof raw === 'string' ? raw.trim() : '';
   } catch {
     return '';
   }

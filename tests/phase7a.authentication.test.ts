@@ -281,10 +281,24 @@ describe('Phase 7A — Supabase Authentication, User Storage Isolation & Backend
   });
 
   it('3. blocks unauthenticated protected routes without mounting AppRuntimeProvider and allows public routes', () => {
+    const misconfiguredSnapshot: AuthSessionSnapshot = {
+      status: 'misconfigured',
+      user: null,
+      accessToken: null,
+      expiresAtSec: null,
+      configError: 'Supabase Authentication is not configured.',
+      authError: null,
+      notice: null,
+      isPasswordRecovery: false,
+    };
     const misconfiguredHtml = renderToStaticMarkup(
-      createElement(App, { initialPath: '/overview' }),
+      createElement(App, {
+        initialPath: '/overview',
+        initialAuthSnapshot: misconfiguredSnapshot,
+      }),
     );
     expect(misconfiguredHtml).toContain('Authentication required');
+    expect(misconfiguredHtml).toContain('not configured');
     // Crucial safety invariant: webcam / voice / workout runtime MUST NOT mount while unauthenticated
     expect(runtimeRegistry.getRegistrationCount()).toBe(0);
 
@@ -298,6 +312,14 @@ describe('Phase 7A — Supabase Authentication, User Storage Isolation & Backend
       notice: null,
       isPasswordRecovery: false,
     };
+    const unauthOverviewHtml = renderToStaticMarkup(
+      createElement(App, {
+        initialPath: '/overview',
+        initialAuthSnapshot: unauthenticatedSnapshot,
+      }),
+    );
+    expect(unauthOverviewHtml).toContain('Authentication required');
+    expect(runtimeRegistry.getRegistrationCount()).toBe(0);
 
     const protectedLoadingHtml = renderToStaticMarkup(
       createElement(AuthProvider, {

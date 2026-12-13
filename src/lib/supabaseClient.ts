@@ -21,14 +21,12 @@ let singletonFingerprint: string | null = null;
 
 function readViteEnv(): SupabaseEnvInput {
   try {
-    const metaEnv = (
-      import.meta as unknown as { env?: Record<string, string | undefined> }
-    ).env;
+    // Use direct literal property reads so Vite statically replaces VITE_* values in production builds.
     return {
-      VITE_SUPABASE_URL: metaEnv?.VITE_SUPABASE_URL,
-      VITE_SUPABASE_PUBLISHABLE_KEY: metaEnv?.VITE_SUPABASE_PUBLISHABLE_KEY,
-      VITE_SUPABASE_ANON_KEY: metaEnv?.VITE_SUPABASE_ANON_KEY,
-      VITE_SUPABASE_GOOGLE_OAUTH_ENABLED: metaEnv?.VITE_SUPABASE_GOOGLE_OAUTH_ENABLED,
+      VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
+      VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY,
+      VITE_SUPABASE_GOOGLE_OAUTH_ENABLED: import.meta.env.VITE_SUPABASE_GOOGLE_OAUTH_ENABLED,
     };
   } catch {
     return {};
