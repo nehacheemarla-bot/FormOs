@@ -1,4 +1,21 @@
 import { computeSquatSessionSummary } from '../engines/squatAnalysis';
+import {
+  LEGACY_WORKOUT_STORAGE_KEY,
+  resolveScopedStorageKey,
+  USER_DATA_DOMAIN,
+} from './userStorageScope';
+import { isSupportedExerciseId } from '../exercises/exerciseRegistry';
+import type { ExerciseEngineSnapshot } from '../engines/exerciseEngineTypes';
+import type { ExerciseMeasurementType, SupportedExerciseId } from '../exercises/exerciseTypes';
+import type { CoachingDecisionEvent } from '../engines/coachingTypes';
+import {
+  CoachingVerificationResultSchema,
+  type CoachingVerificationResult,
+} from '../engines/coachingVerificationTypes';
+import {
+  classifyWorkoutSessionStatus,
+  type SessionCompletionClassification,
+} from '../engines/workoutLifecycle';
 import type {
   FormIssueCode,
   SquatDepthClass,
@@ -6,26 +23,70 @@ import type {
   SquatSessionSummary,
 } from '../engines/squatTypes';
 
+export interface StoredCoachingEventSummary {
+  id: string;
+  type: string;
+  category: string;
+  severity: string;
+  message: string;
+  timestampMs: number;
+  exerciseId?: SupportedExerciseId;
+  repIndex?: number | null;
+  triggeringMetric?: string | null;
+  visualDeliveryStatus?: 'presented' | 'suppressed' | 'not_presented';
+  spokenDeliveryStatus?: 'delivered' | 'queued' | 'skipped' | 'failed';
+  relativeSessionMs?: number;
+  holdDurationMs?: number | null;
+  spokenDeliveryState?:
+    | 'queued'
+    | 'playing'
+    | 'completed'
+    | 'interrupted'
+    | 'failed'
+    | 'disabled';
+  deliveryProvider?: 'gemini_live' | 'browser_speech_synthesis' | 'visual_only';
+}
+
+export interface StoredRecommendationDecisionRef {
+  recommendationId: string;
+  status: string;
+  suggestedRepTarget: number;
+}
+
 export interface StoredWorkoutSession {
   id: string;
   timestampIso: string;
-  workoutType: 'squat';
+  startedAtIso?: string | null;
+  endedAtIso?: string | null;
+  exerciseId?: SupportedExerciseId;
+  workoutType: string;
+  measurementType?: ExerciseMeasurementType;
+  targetReps?: number;
+  holdTargetSeconds?: number;
+  completedSets?: number;
   validReps: number;
   incompleteReps: number;
   totalRepetitions: number;
+  validHoldDurationMs?: number;
   durationSec: number;
+  repDurationsMs?: number[];
   averageTempoNotation: string | null;
   averageRepDurationSec: number | null;
   averageDepth: SquatDepthClass | null;
+  exerciseMetricsSnapshot?: Record<string, number | string | null>;
   feedbackFrequency: Record<FormIssueCode, number>;
-  status: 'completed';
+  coachingEvents?: StoredCoachingEventSummary[];
+  coachingVerifications?: CoachingVerificationResult[];
+  recommendationDecisions?: StoredRecommendationDecisionRef[];
+  status: SessionCompletionClassification;
   notes: string[];
 }
 
 export type PersonalRecordMetric =
   | 'max_repetitions'
   | 'best_session'
-  | 'best_squat_depth';
+  | 'best_squat_depth'
+  | 'longest_hold_sec';
 
 export interface PersonalRecordResult {
   metric: PersonalRecordMetric;
@@ -42,7 +103,7 @@ export interface WorkoutStorageAdapter {
   appendSessionNote: (sessionId: string, note: string) => StoredWorkoutSession;
 }
 
-const STORAGE_KEY = 'formos.workout_sessions.v1';
+export const WORKOUT_STORAGE_KEY = LEGACY_WORKOUT_STORAGE_KEY;
 
 const DEPTH_RANK: Record<SquatDepthClass, number> = {
   Shallow: 1,
@@ -50,30 +111,75 @@ const DEPTH_RANK: Record<SquatDepthClass, number> = {
   Deep: 3,
 };
 
+function sanitizeCoachingVerifications(
+  raw: unknown,
+): CoachingVerificationResult[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seenIds = new Set<string>();
+  const valid: CoachingVerificationResult[] = [];
+  for (const item of raw) {
+    const parsed = CoachingVerificationResultSchema.safeParse(item);
+    if (!parsed.success || seenIds.has(parsed.data.verificationId)) {
+      continue;
+    }
+    seenIds.add(parsed.data.verificationId);
+    valid.push(parsed.data);
+  }
+  return valid.length > 0 ? valid : undefined;
+}
+
 function isValidStoredSession(value: unknown): value is StoredWorkoutSession {
   if (!value || typeof value !== 'object') return false;
   const s = value as Partial<StoredWorkoutSession>;
   return (
     typeof s.id === 'string' &&
     typeof s.timestampIso === 'string' &&
-    s.workoutType === 'squat' &&
+    typeof s.workoutType === 'string' &&
+    s.workoutType.length > 0 &&
     typeof s.validReps === 'number' &&
     typeof s.incompleteReps === 'number' &&
     typeof s.totalRepetitions === 'number' &&
     typeof s.durationSec === 'number' &&
-    s.status === 'completed' &&
+    (s.status === 'completed' || s.status === 'incomplete' || s.status === 'cancelled') &&
     Array.isArray(s.notes)
   );
 }
 
+export function resolveSessionExerciseId(
+  session: Pick<StoredWorkoutSession, 'exerciseId' | 'workoutType'>,
+): SupportedExerciseId {
+  if (session.exerciseId && isSupportedExerciseId(session.exerciseId)) {
+    return session.exerciseId;
+  }
+  return session.workoutType === 'squat' ? 'bodyweight_squat' : 'bodyweight_squat';
+}
+
 /**
- * Browser LocalStorage persistence adapter with explicit error propagation on write failure.
+ * Safely normalizes legacy localStorage squat sessions lacking `exerciseId` without
+ * deleting or mutating any existing persisted history.
+ */
+export function migrateLegacyWorkoutSession(session: StoredWorkoutSession): StoredWorkoutSession {
+  return {
+    ...session,
+    exerciseId: resolveSessionExerciseId(session),
+    coachingVerifications: sanitizeCoachingVerifications(session.coachingVerifications),
+  };
+}
+
+/**
+ * Browser LocalStorage persistence adapter with user-scoped key resolution and explicit write error propagation.
  */
 export class LocalStorageWorkoutAdapter implements WorkoutStorageAdapter {
-  private readonly key: string;
+  private readonly explicitKey: string | null;
 
-  constructor(key = STORAGE_KEY) {
-    this.key = key;
+  constructor(key?: string) {
+    this.explicitKey = key ?? null;
+  }
+
+  private getStorageKey(): string {
+    return (
+      this.explicitKey ?? resolveScopedStorageKey(USER_DATA_DOMAIN.workoutSessions)
+    );
   }
 
   loadSessions(): StoredWorkoutSession[] {
@@ -81,11 +187,11 @@ export class LocalStorageWorkoutAdapter implements WorkoutStorageAdapter {
       return [];
     }
     try {
-      const raw = window.localStorage.getItem(this.key);
+      const raw = window.localStorage.getItem(this.getStorageKey());
       if (!raw) return [];
       const parsed = JSON.parse(raw) as unknown;
       if (!Array.isArray(parsed)) return [];
-      return parsed.filter(isValidStoredSession);
+      return parsed.filter(isValidStoredSession).map(migrateLegacyWorkoutSession);
     } catch {
       return [];
     }
@@ -95,18 +201,20 @@ export class LocalStorageWorkoutAdapter implements WorkoutStorageAdapter {
     if (typeof window === 'undefined' || !window.localStorage) {
       throw new Error('Browser localStorage is unavailable.');
     }
+    const key = this.getStorageKey();
     const existing = this.loadSessions();
     if (existing.some((item) => item.id === session.id)) {
       return;
     }
     const updated = [session, ...existing].slice(0, 100);
-    window.localStorage.setItem(this.key, JSON.stringify(updated));
+    window.localStorage.setItem(key, JSON.stringify(updated));
   }
 
   appendSessionNote(sessionId: string, note: string): StoredWorkoutSession {
     if (typeof window === 'undefined' || !window.localStorage) {
       throw new Error('Browser localStorage is unavailable.');
     }
+    const key = this.getStorageKey();
     const existing = this.loadSessions();
     const index = existing.findIndex((item) => item.id === sessionId);
     if (index === -1) {
@@ -119,7 +227,7 @@ export class LocalStorageWorkoutAdapter implements WorkoutStorageAdapter {
     };
     const nextList = [...existing];
     nextList[index] = updatedSession;
-    window.localStorage.setItem(this.key, JSON.stringify(nextList));
+    window.localStorage.setItem(key, JSON.stringify(nextList));
     return updatedSession;
   }
 }
@@ -165,8 +273,14 @@ export class InMemoryWorkoutStorageAdapter implements WorkoutStorageAdapter {
 export function computePersonalRecord(
   sessions: StoredWorkoutSession[],
   metric: PersonalRecordMetric,
+  exerciseId: SupportedExerciseId = 'bodyweight_squat',
 ): PersonalRecordResult {
-  const completed = sessions.filter((s) => s.status === 'completed');
+  const completed = sessions.filter(
+    (s) =>
+      s.status === 'completed' &&
+      resolveSessionExerciseId(s) === exerciseId &&
+      (s.validReps > 0 || (s.validHoldDurationMs ?? 0) >= 3000),
+  );
   if (completed.length === 0) {
     return {
       metric,
@@ -174,12 +288,48 @@ export function computePersonalRecord(
       value: null,
       sessionId: null,
       achievedAtIso: null,
-      details: 'No completed workout sessions have been saved yet.',
+      details: `No completed "${exerciseId}" workout sessions have been saved yet.`,
     };
   }
 
   switch (metric) {
+    case 'longest_hold_sec': {
+      const holds = completed.filter((s) => (s.validHoldDurationMs ?? 0) > 0);
+      if (holds.length === 0) {
+        return {
+          metric,
+          hasRecord: false,
+          value: null,
+          sessionId: null,
+          achievedAtIso: null,
+          details: `No timed-hold records saved yet for "${exerciseId}".`,
+        };
+      }
+      const best = holds.reduce((acc, cur) =>
+        (cur.validHoldDurationMs ?? 0) > (acc.validHoldDurationMs ?? 0) ? cur : acc,
+      );
+      const sec = Math.round(((best.validHoldDurationMs ?? 0) / 1000) * 10) / 10;
+      return {
+        metric,
+        hasRecord: true,
+        value: `${sec}s hold`,
+        sessionId: best.id,
+        achievedAtIso: best.timestampIso,
+        details: `Longest valid "${exerciseId}" hold: ${sec}s.`,
+      };
+    }
+
     case 'max_repetitions': {
+      if (exerciseId === 'forearm_plank') {
+        return {
+          metric,
+          hasRecord: false,
+          value: null,
+          sessionId: null,
+          achievedAtIso: null,
+          details: 'Forearm plank measures timed hold duration rather than repetitions.',
+        };
+      }
       const withReps = completed.filter((s) => s.validReps > 0);
       if (withReps.length === 0) {
         return {
@@ -205,6 +355,31 @@ export function computePersonalRecord(
     }
 
     case 'best_session': {
+      if (exerciseId === 'forearm_plank') {
+        const holds = completed.filter((s) => (s.validHoldDurationMs ?? 0) > 0);
+        if (holds.length === 0) {
+          return {
+            metric,
+            hasRecord: false,
+            value: null,
+            sessionId: null,
+            achievedAtIso: null,
+            details: 'No completed plank hold sessions recorded yet.',
+          };
+        }
+        const best = holds.reduce((acc, cur) =>
+          (cur.validHoldDurationMs ?? 0) > (acc.validHoldDurationMs ?? 0) ? cur : acc,
+        );
+        const holdSec = Math.round(((best.validHoldDurationMs ?? 0) / 1000) * 10) / 10;
+        return {
+          metric,
+          hasRecord: true,
+          value: `${holdSec}s valid hold (${best.durationSec}s session)`,
+          sessionId: best.id,
+          achievedAtIso: best.timestampIso,
+          details: `Best plank hold: ${holdSec}s.`,
+        };
+      }
       const withReps = completed.filter((s) => s.validReps > 0);
       if (withReps.length === 0) {
         return {
@@ -220,17 +395,22 @@ export function computePersonalRecord(
         if (cur.validReps !== acc.validReps) {
           return cur.validReps > acc.validReps ? cur : acc;
         }
-        const curRank = cur.averageDepth ? DEPTH_RANK[cur.averageDepth] : 0;
-        const accRank = acc.averageDepth ? DEPTH_RANK[acc.averageDepth] : 0;
-        if (curRank !== accRank) {
-          return curRank > accRank ? cur : acc;
+        if (exerciseId === 'bodyweight_squat') {
+          const curRank = cur.averageDepth ? DEPTH_RANK[cur.averageDepth] : 0;
+          const accRank = acc.averageDepth ? DEPTH_RANK[acc.averageDepth] : 0;
+          if (curRank !== accRank) {
+            return curRank > accRank ? cur : acc;
+          }
         }
         return cur.durationSec > acc.durationSec ? cur : acc;
       });
       return {
         metric,
         hasRecord: true,
-        value: `${best.validReps} reps (${best.averageDepth ?? 'n/a'} depth, ${best.durationSec}s)`,
+        value:
+          exerciseId === 'bodyweight_squat'
+            ? `${best.validReps} reps (${best.averageDepth ?? 'n/a'} depth, ${best.durationSec}s)`
+            : `${best.validReps} reps (${best.durationSec}s)`,
         sessionId: best.id,
         achievedAtIso: best.timestampIso,
         details: `Best session: ${best.validReps} valid reps in ${best.durationSec}s.`,
@@ -238,6 +418,16 @@ export function computePersonalRecord(
     }
 
     case 'best_squat_depth': {
+      if (exerciseId !== 'bodyweight_squat') {
+        return {
+          metric,
+          hasRecord: false,
+          value: null,
+          sessionId: null,
+          achievedAtIso: null,
+          details: 'Squat depth applies exclusively to Bodyweight Squat sessions.',
+        };
+      }
       const withDepth = completed.filter(
         (s): s is StoredWorkoutSession & { averageDepth: SquatDepthClass } =>
           s.averageDepth !== null && s.validReps > 0,
@@ -276,11 +466,22 @@ export const defaultWorkoutStorage = new LocalStorageWorkoutAdapter();
 
 export interface CompletedSessionPersistInput {
   sessionId: string | null;
+  exerciseId?: SupportedExerciseId;
+  measurementType?: ExerciseMeasurementType;
+  holdTargetSeconds?: number;
   squatSnapshot: SquatLiveSnapshot;
+  engineSnapshot?: ExerciseEngineSnapshot | null;
   activeDurationMs: number;
   notes: string[];
   lastSavedSessionId: string | null;
   nowMs: number;
+  startedAtMs?: number | null;
+  targetReps?: number;
+  completedSets?: number;
+  isCancelled?: boolean;
+  coachingEvents?: readonly CoachingDecisionEvent[];
+  coachingVerifications?: readonly CoachingVerificationResult[];
+  recommendationDecisions?: readonly StoredRecommendationDecisionRef[];
 }
 
 export type PersistCompletedSessionResult =
@@ -308,7 +509,24 @@ export function persistCompletedSquatSession(
   input: CompletedSessionPersistInput,
   markSaved: (sessionId: string) => void,
 ): PersistCompletedSessionResult {
+  const exerciseId: SupportedExerciseId =
+    input.exerciseId ?? input.engineSnapshot?.exerciseId ?? 'bodyweight_squat';
+  const isSquat = exerciseId === 'bodyweight_squat';
+  const measurementType: ExerciseMeasurementType =
+    input.measurementType ??
+    input.engineSnapshot?.measurementType ??
+    (exerciseId === 'forearm_plank' ? 'timed_hold' : 'repetitions');
+
   const summary = computeSquatSessionSummary(input.squatSnapshot, input.activeDurationMs);
+  const validReps = isSquat
+    ? summary.validRepetitions
+    : (input.engineSnapshot?.validReps ?? 0);
+  const incompleteReps = isSquat
+    ? summary.incompleteRepetitions
+    : (input.engineSnapshot?.incompleteReps ?? 0);
+  const totalRepetitions = validReps + incompleteReps;
+  const validHoldDurationMs =
+    input.engineSnapshot?.holdDurationMs ?? 0;
 
   if (!input.sessionId) {
     return {
@@ -320,19 +538,84 @@ export function persistCompletedSquatSession(
     };
   }
 
+  const status = classifyWorkoutSessionStatus(
+    validReps,
+    Boolean(input.isCancelled),
+    validHoldDurationMs,
+    measurementType,
+  );
+  const endedAtIso = new Date(input.nowMs).toISOString();
+  const startedAtIso =
+    typeof input.startedAtMs === 'number' && Number.isFinite(input.startedAtMs)
+      ? new Date(input.startedAtMs).toISOString()
+      : null;
+
+  const repDurationsMs = isSquat
+    ? input.squatSnapshot.completedReps
+        .map((rep) => rep.tempo.totalMs)
+        .filter((ms) => typeof ms === 'number' && Number.isFinite(ms) && ms > 0)
+    : (input.engineSnapshot?.validRepEvents ?? [])
+        .map((r) => r.durationMs)
+        .filter((ms) => typeof ms === 'number' && Number.isFinite(ms) && ms > 0);
+
+  const avgRepSec =
+    repDurationsMs.length > 0
+      ? Math.round((repDurationsMs.reduce((a, b) => a + b, 0) / repDurationsMs.length / 1000) * 100) /
+        100
+      : null;
+
+  const coachingEvents: StoredCoachingEventSummary[] | undefined = input.coachingEvents
+    ? input.coachingEvents.slice(0, 60).map((ev) => ({
+        id: ev.id,
+        type: ev.type,
+        category: ev.category,
+        severity: ev.severity,
+        message: ev.message,
+        timestampMs: ev.timestampMs,
+        exerciseId: ev.exerciseId ?? exerciseId,
+        repIndex: ev.repIndex ?? ev.repNumber ?? null,
+        triggeringMetric: ev.triggeringMetric ?? null,
+        visualDeliveryStatus: ev.visualDeliveryStatus,
+        spokenDeliveryStatus: ev.spokenDeliveryStatus,
+        relativeSessionMs: ev.relativeSessionMs,
+        holdDurationMs: ev.holdDurationMs ?? null,
+        spokenDeliveryState: ev.spokenDeliveryState,
+        deliveryProvider: ev.deliveryProvider,
+      }))
+    : undefined;
+
+  const sanitizedVerifications = sanitizeCoachingVerifications(input.coachingVerifications);
+
   const sessionRecord: StoredWorkoutSession = {
     id: input.sessionId,
-    timestampIso: new Date(input.nowMs).toISOString(),
-    workoutType: 'squat',
-    validReps: summary.validRepetitions,
-    incompleteReps: summary.incompleteRepetitions,
-    totalRepetitions: summary.totalRepetitions,
+    timestampIso: endedAtIso,
+    startedAtIso,
+    endedAtIso,
+    exerciseId,
+    workoutType: isSquat ? 'squat' : exerciseId,
+    measurementType,
+    ...(typeof input.targetReps === 'number' ? { targetReps: input.targetReps } : {}),
+    ...(typeof input.holdTargetSeconds === 'number' ? { holdTargetSeconds: input.holdTargetSeconds } : {}),
+    ...(typeof input.completedSets === 'number' ? { completedSets: input.completedSets } : {}),
+    validReps,
+    incompleteReps,
+    totalRepetitions,
+    ...(validHoldDurationMs > 0 ? { validHoldDurationMs } : {}),
     durationSec: summary.sessionDurationSec,
-    averageTempoNotation: summary.averageTempoNotation,
-    averageRepDurationSec: summary.averageRepDurationSec,
-    averageDepth: summary.averageDepth,
+    ...(repDurationsMs.length > 0 ? { repDurationsMs } : {}),
+    averageTempoNotation: isSquat ? summary.averageTempoNotation : null,
+    averageRepDurationSec: isSquat ? summary.averageRepDurationSec : avgRepSec,
+    averageDepth: isSquat ? summary.averageDepth : null,
+    ...(input.engineSnapshot && Object.keys(input.engineSnapshot.measurements).length > 0
+      ? { exerciseMetricsSnapshot: { ...input.engineSnapshot.measurements } }
+      : {}),
     feedbackFrequency: summary.feedbackFrequency,
-    status: 'completed',
+    ...(coachingEvents && coachingEvents.length > 0 ? { coachingEvents } : {}),
+    ...(sanitizedVerifications ? { coachingVerifications: sanitizedVerifications } : {}),
+    ...(input.recommendationDecisions && input.recommendationDecisions.length > 0
+      ? { recommendationDecisions: [...input.recommendationDecisions] }
+      : {}),
+    status,
     notes: [...input.notes],
   };
 

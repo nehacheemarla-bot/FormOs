@@ -46,10 +46,43 @@ const SessionSummarySchema = z.object({
   }),
 });
 
+export const ClientVerificationSummarySchema = z.object({
+  state: z.string().min(1).max(40),
+  coachingInstruction: z.string().max(280).nullable(),
+  metric: z.literal('tempo_consistency'),
+  dataSufficiency: z.enum(['sufficient', 'insufficient', 'interrupted', 'pending']),
+  baselineCount: z.number().int().min(0).max(100),
+  postCount: z.number().int().min(0).max(100),
+  baselineMeanSec: z.number().nullable(),
+  postMeanSec: z.number().nullable(),
+  baselineStdDevSec: z.number().nullable(),
+  postStdDevSec: z.number().nullable(),
+  absoluteChangeMs: z.number().nullable(),
+  percentageReduction: z.number().nullable(),
+  outcome: z.string().min(1).max(40),
+  explanation: z.string().min(1).max(400),
+  limitations: z.array(z.string().max(300)).max(10),
+});
+
+export const ClientTrainerMemorySummarySchema = z.object({
+  scope: z.literal('current_browser_profile'),
+  intent: z.enum(['workout_prep', 'coaching', 'performance', 'general']),
+  confirmedCount: z.number().int().min(0).max(50),
+  pendingSuggestionsCount: z.number().int().min(0).max(50),
+  relevantConfirmed: z.record(z.string(), z.unknown()),
+  coachingStyle: z.enum(['concise', 'detailed', 'encouraging', 'neutral']).nullable(),
+  coachingFrequency: z.enum(['essential', 'standard', 'frequent']).nullable(),
+  preferredRestSec: z.number().int().min(5).max(600).nullable(),
+  preferredWorkoutDurationMin: z.number().int().min(5).max(180).nullable(),
+});
+
 export const ClientWorkoutContextSchema = z.object({
   sessionId: z.string().min(1).max(80).nullable(),
-  sessionStatus: z.enum(['idle', 'active', 'paused', 'completed']),
+  sessionStatus: z.enum(['idle', 'ready', 'active', 'paused', 'resting', 'completed', 'cancelled']),
   exerciseName: z.string().min(1).max(80),
+  targetReps: z.number().int().min(1).max(1000).optional(),
+  currentSet: z.number().int().min(1).max(1000).optional(),
+  restRemainingSeconds: z.number().int().min(0).max(3600).optional(),
   validReps: z.number().int().min(0).max(10000),
   incompleteReps: z.number().int().min(0).max(10000),
   squatState: SquatStateSchema,
@@ -59,10 +92,13 @@ export const ClientWorkoutContextSchema = z.object({
   averageTempo: z.string().min(1).max(32).nullable(),
   latestFormFeedback: FormFeedbackSchema.nullable(),
   trackingStatus: z.enum(['idle', 'tracking', 'tracking_lost', 'camera_disconnected']),
+  trackingConfidence: z.number().min(0).max(1).nullable().optional(),
   cameraStatus: z.enum(['idle', 'requesting', 'active', 'stopping', 'error']),
   trackingPaused: z.boolean(),
   sessionDurationSec: z.number().min(0).max(86400).nullable(),
   sessionSummary: SessionSummarySchema.nullable(),
+  latestVerification: ClientVerificationSummarySchema.nullable().optional(),
+  trainerMemory: ClientTrainerMemorySummarySchema.nullable().optional(),
   updatedAtIso: z.string().min(1).max(40),
 });
 
@@ -121,6 +157,10 @@ const ToolExecutionResultSchema = z.discriminatedUnion('success', [
 
 export const ClientVoiceMessageSchema = z.discriminatedUnion('type', [
   z.object({
+    type: z.literal('auth'),
+    accessToken: z.string().min(1).max(8192),
+  }),
+  z.object({
     type: z.literal('audio_chunk'),
     data: z.string().min(1).max(262_144),
     mimeType: z.literal(GEMINI_INPUT_AUDIO_MIME_TYPE).default(GEMINI_INPUT_AUDIO_MIME_TYPE),
@@ -150,7 +190,7 @@ export const ClientVoiceMessageSchema = z.discriminatedUnion('type', [
 export type ClientVoiceMessage = z.infer<typeof ClientVoiceMessageSchema>;
 
 export type ServerVoiceMessage =
-  | { type: 'status'; state: 'connecting' | 'connected' }
+  | { type: 'status'; state: 'connecting' | 'connected' | 'reconnecting'; reason?: string }
   | { type: 'audio_chunk'; data: string; sampleRate: number }
   | { type: 'transcript'; role: 'user' | 'assistant'; text: string; finished?: boolean }
   | { type: 'tool_call'; id: string; name: RegisteredToolName; args: Record<string, unknown> }

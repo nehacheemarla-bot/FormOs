@@ -1,0 +1,638 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Live Session</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes orbWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+    .orb-core-pulse { animation: orbBreathe 3s ease-in-out infinite; }
+    .orb-wave-1 { animation: orbWave 0.75s ease-in-out infinite; }
+    .orb-wave-2 { animation: orbWave 0.75s ease-in-out 0.2s infinite; }
+    .orb-wave-3 { animation: orbWave 0.75s ease-in-out 0.4s infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse, .orb-wave-1, .orb-wave-2, .orb-wave-3 { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Focused Minimal Workout Header (Minimized Navigation During Active Workout) -->
+  <header class="border-b border-outline bg-surface-container-low px-xl lg:px-2xl h-4xl flex items-center justify-between gap-lg shrink-0">
+    <div class="flex items-center gap-xl">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <div class="hidden sm:flex items-center gap-md pl-xl border-l border-outline">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container border border-primary text-primary font-label text-label-sm">
+          <span class="w-sm h-sm rounded-full bg-primary" aria-hidden="true"></span>
+          Live session
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lower Body Strength</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-lg">
+      <div id="voice-conn-pill" class="hidden md:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-outline text-success font-label text-label-sm">
+        <span class="w-sm h-sm rounded-full bg-success" aria-hidden="true"></span>
+        <span>Voice connected</span>
+      </div>
+
+      <div class="flex items-center gap-xs px-md py-xs rounded-md bg-surface border border-outline">
+        <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">timer</span>
+        <span data-design-text-token="title-md" class="font-metric text-title-md text-on-surface tabular-nums">06:42</span>
+      </div>
+
+      <button type="button" id="exit-workout-btn" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-surface border border-outline text-on-surface-variant hover:text-error hover:border-error font-label text-label-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        <span>Exit workout</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 70:30 Live Workout Workspace -->
+  <main class="flex-1 px-xl lg:px-2xl py-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-start max-w-screen-2xl mx-auto w-full">
+
+    <!-- LEFT 70% (8 cols): Dominant Live Webcam, Skeletal Tracking, Verification & Control Bar -->
+    <section aria-label="Live camera and movement tracking" class="lg:col-span-8 flex flex-col gap-lg">
+
+      <!-- State Preview Bar (For inspecting required Live Session states) -->
+      <div class="flex flex-wrap items-center justify-between gap-sm">
+        <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Live session state preview">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted mr-xs">Session state:</span>
+          <button type="button" data-live-state="active" class="live-state-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm">Active tracking</button>
+          <button type="button" data-live-state="positioning" class="live-state-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Positioning</button>
+          <button type="button" data-live-state="low_conf" class="live-state-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Low confidence</button>
+          <button type="button" data-live-state="outside" class="live-state-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Outside frame</button>
+          <button type="button" data-live-state="paused" class="live-state-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Paused</button>
+          <button type="button" data-live-state="voice_off" class="live-state-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Voice unavailable</button>
+          <button type="button" data-live-state="cam_denied" class="live-state-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Cam denied</button>
+        </div>
+      </div>
+
+      <!-- Live Camera Feed Container -->
+      <div class="relative rounded-xl overflow-hidden bg-surface-container-low border border-outline">
+        <img id="camera-feed-img" src="https://lh3.googleusercontent.com/aida/ALJJyrCyPy9og8sP7vDrYdHz7Da06PBP14nXzoDxB26YCpMuNkXr8VE3RXIoPjDC5cGa6VDJ6YLS03i_zCBQpiZnniFIC_pF-SaxLlDtgXtTogPPVLzu8GGGiYiLxeUxKT5O82v1-goEigho9NTiKGxxfKjzYrnC_i0E8gjObYTQ3GAVP4kznvQgA5owIhQW6Sl3SjDYtXsovR7Qp3C0x3t_lkw-LAhEERadlFRg7ok_otIU1UJbN6WQ" alt="Live webcam feed showing bodyweight squat pose tracking" class="w-full h-auto object-cover block">
+
+        <!-- Clean Computer Vision Skeletal Landmarks & Knee Angle Visualization -->
+        <svg id="pose-overlay-svg" viewBox="0 0 640 480" fill="none" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+          <!-- Torso & Lower Body Kinetic Chain -->
+          <path d="M312 118 L294 176 L262 248 L278 332 L268 412" stroke="#C7F950" stroke-width="2.2" stroke-opacity="0.85"></path>
+          <path d="M294 176 L352 184 L388 240" stroke="#C7F950" stroke-width="1.6" stroke-opacity="0.7"></path>
+          <path d="M262 248 L338 254 L362 334 L374 410" stroke="#C7F950" stroke-width="2.2" stroke-opacity="0.85"></path>
+          <!-- Knee Angle Arc -->
+          <path d="M266 308 A 26 26 0 0 1 296 322" stroke="#56D69A" stroke-width="2" fill="none"></path>
+          <rect x="292" y="302" width="52" height="24" rx="6" fill="#101110" fill-opacity="0.88" stroke="#2C302C"></rect>
+          <text x="318" y="318" text-anchor="middle" fill="#56D69A" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">94°</text>
+          <!-- Joint Landmarks -->
+          <circle cx="312" cy="118" r="4.5" fill="#C7F950"></circle>
+          <circle cx="294" cy="176" r="5" fill="#C7F950"></circle>
+          <circle cx="352" cy="184" r="4" fill="#F5F5F5"></circle>
+          <circle cx="262" cy="248" r="5.5" fill="#C7F950"></circle>
+          <circle cx="338" cy="254" r="5.5" fill="#C7F950"></circle>
+          <circle cx="278" cy="332" r="5.5" fill="#56D69A"></circle>
+          <circle cx="362" cy="334" r="5.5" fill="#56D69A"></circle>
+          <circle cx="268" cy="412" r="4.5" fill="#56D69A"></circle>
+          <circle cx="374" cy="410" r="4.5" fill="#56D69A"></circle>
+        </svg>
+
+        <!-- Compact Camera Status Pill (Top-Left) -->
+        <div class="absolute top-lg left-lg flex items-center gap-sm px-md py-xs rounded-full bg-surface border border-outline">
+          <span id="cam-status-dot" class="w-sm h-sm rounded-full bg-primary" aria-hidden="true"></span>
+          <span id="cam-status-text" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Camera active · Tracking active</span>
+        </div>
+
+        <!-- Compact Camera Settings Control (Top-Right) -->
+        <button type="button" aria-label="Camera settings" class="absolute top-lg right-lg inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-outline text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+          <span>Camera</span>
+        </button>
+
+        <!-- Contextual State Overlay (Shown for Positioning / Low Confidence / Outside Frame / Paused / Cam Denied) -->
+        <div id="camera-state-overlay" class="hidden absolute inset-0 bg-surface/90 flex flex-col items-center justify-center text-center p-2xl gap-lg">
+          <span id="overlay-icon" class="material-symbols-outlined text-display-md text-warning" aria-hidden="true">center_focus_strong</span>
+          <div class="max-w-md flex flex-col gap-xs">
+            <h2 id="overlay-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Waiting for positioning</h2>
+            <p id="overlay-body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Step back until your full body is visible. Turn sideways for squat tracking and keep your hips, knees, and ankles within the frame.
+            </p>
+          </div>
+          <button type="button" id="overlay-action-btn" class="px-xl py-md rounded-full bg-primary text-on-primary font-label text-label-md">
+            Ready to start
+          </button>
+        </div>
+      </div>
+
+      <!-- Accessible Workout Control Bar (Distance-Readable Targets) -->
+      <div class="bg-surface-container-low border border-outline rounded-xl p-lg flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" id="pause-btn" class="inline-flex items-center gap-sm px-xl py-md rounded-full bg-surface border border-outline text-on-surface hover:bg-surface-container font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">pause</span>
+            <span>Pause</span>
+          </button>
+
+          <button type="button" id="mic-toggle-btn" class="inline-flex items-center gap-sm px-xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+            <span>Mic on</span>
+          </button>
+
+          <a href="RestRecovery.html" class="inline-flex items-center gap-sm px-xl py-md rounded-full bg-surface border border-outline text-on-surface hover:bg-surface-container font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">hourglass_bottom</span>
+            <span>30s Rest</span>
+          </a>
+
+          <a href="AdaptiveCoaching.html" class="inline-flex items-center gap-sm px-lg py-md rounded-full bg-surface border border-outline text-on-surface-variant hover:text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span>Adjust set</span>
+          </a>
+
+          <button type="button" class="inline-flex items-center gap-sm px-lg py-md rounded-full bg-surface border border-outline text-on-surface-variant hover:text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">skip_next</span>
+            <span>Skip</span>
+          </button>
+        </div>
+
+        <button type="button" id="end-workout-bar-btn" class="inline-flex items-center gap-sm px-lg py-md rounded-full bg-surface border border-outline text-error hover:bg-surface-container font-label text-label-md">
+          <span>End workout</span>
+        </button>
+      </div>
+
+      <!-- Coaching Verification Preview (Observe -> Coach -> Measure -> Verify) -->
+      <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Coaching verification · Observe → Coach → Measure → Verify</span>
+          </div>
+          <span class="px-md py-xs rounded-full bg-surface border border-outline text-success font-label text-label-sm">Target metric improved</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-md pt-xs">
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span class="font-label text-label-sm text-muted block mb-xs">Observation</span>
+            <span class="font-body text-body-sm text-on-surface">Repetition tempo was inconsistent on reps 1–4 (1.6s–3.1s).</span>
+          </div>
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span class="font-label text-label-sm text-muted block mb-xs">Coaching cue</span>
+            <span class="font-body text-body-sm text-on-surface">&#34;Maintain a steadier 3-second pace on the descent.&#34;</span>
+          </div>
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span class="font-label text-label-sm text-success block mb-xs">Verified change</span>
+            <span class="font-body text-body-sm text-on-surface tabular-nums">Reps 5–8 held 2.8s average tempo with 0.2s variance.</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT 30% (4 cols): Distance-Readable Rep Counter, Movement Metrics, Compact Orb & Sequence -->
+    <aside aria-label="Exercise metrics and trainer coaching" class="lg:col-span-4 flex flex-col gap-lg">
+
+      <!-- Large Distance-Readable Repetition Counter -->
+      <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-lg">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Exercise 01 of 03</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Set 02 of 03</span>
+        </div>
+
+        <div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Bodyweight Squat</h1>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Auto camera tracking</span>
+        </div>
+
+        <!-- Huge Repetition Counter -->
+        <div class="py-md border-y border-outline-variant flex items-baseline justify-between">
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted block mb-xs">Repetitions</span>
+            <div class="flex items-baseline gap-sm">
+              <span id="rep-count" class="font-metric text-display-lg text-primary tabular-nums">08</span>
+              <span class="font-metric text-headline-md text-on-surface-variant tabular-nums">/ 12</span>
+            </div>
+          </div>
+          <button type="button" id="sim-rep-btn" class="px-md py-sm rounded-full bg-surface border border-outline text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+            +1 rep
+          </button>
+        </div>
+
+        <!-- Restrained Real-Time Movement Measurements -->
+        <div class="grid grid-cols-2 gap-md">
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted block">Knee angle</span>
+            <span id="metric-angle" data-design-text-token="metric-md" class="font-metric text-metric-md text-on-surface tabular-nums">94°</span>
+          </div>
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted block">Avg tempo</span>
+            <span data-design-text-token="metric-md" class="font-metric text-metric-md text-on-surface tabular-nums">2.8s</span>
+          </div>
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted block">Tracking</span>
+            <span id="metric-conf" data-design-text-token="title-md" class="font-title text-title-md text-success tabular-nums">High · 96%</span>
+          </div>
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted block">Consistency</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Steady</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Intelligent Coaching Panel (Orb + Spoken Captions) -->
+      <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-md">
+            <div class="w-2xl h-2xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 32 32" class="w-full h-full" aria-hidden="true">
+                <rect x="9" y="11" width="2.5" height="10" rx="1.25" fill="#C7F950" class="orb-wave-1" style="transform-box: fill-box; transform-origin: center;"></rect>
+                <rect x="14.75" y="8" width="2.5" height="16" rx="1.25" fill="#C7F950" class="orb-wave-2" style="transform-box: fill-box; transform-origin: center;"></rect>
+                <rect x="20.5" y="11" width="2.5" height="10" rx="1.25" fill="#C7F950" class="orb-wave-3" style="transform-box: fill-box; transform-origin: center;"></rect>
+              </svg>
+            </div>
+            <div>
+              <span id="coach-orb-status" data-design-text-token="label-md" class="font-label text-label-md text-primary block">FORMOS speaking</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Listening for voice commands</span>
+            </div>
+          </div>
+        </div>
+
+        <p id="coach-caption" data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+          &#34;Good work. Try maintaining a steady pace for your next four repetitions.&#34;
+        </p>
+
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Observation: Knee depth consistent at 94° across last 4 reps.
+        </span>
+
+        <!-- Voice Command Quick Triggers -->
+        <div class="flex flex-wrap gap-xs pt-xs">
+          <a href="RestRecovery.html" class="px-md py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">&#34;Give me a 30s break&#34;</a>
+          <a href="AdaptiveCoaching.html" class="px-md py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">&#34;Make next set easier&#34;</a>
+        </div>
+
+        <!-- Text Fallback -->
+        <input type="text" placeholder="Or type a command..." class="w-full px-lg py-sm rounded-full bg-surface border border-outline text-on-surface placeholder-muted font-body text-body-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </div>
+
+      <!-- Compact Workout Sequence -->
+      <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Workout sequence</span>
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between p-md rounded-lg bg-surface border border-primary">
+            <div class="flex items-center gap-sm">
+              <span class="font-metric text-label-md text-primary tabular-nums">01</span>
+              <span class="font-title text-body-md text-on-surface">Bodyweight Squat</span>
+            </div>
+            <span class="font-label text-label-sm text-primary">Auto cam</span>
+          </div>
+          <div class="flex items-center justify-between p-md rounded-lg bg-surface border border-outline">
+            <div class="flex items-center gap-sm">
+              <span class="font-metric text-label-md text-muted tabular-nums">02</span>
+              <span class="font-body text-body-md text-on-surface-variant">Reverse Lunge</span>
+            </div>
+            <span class="font-label text-label-sm text-muted">Manual</span>
+          </div>
+          <div class="flex items-center justify-between p-md rounded-lg bg-surface border border-outline">
+            <div class="flex items-center gap-sm">
+              <span class="font-metric text-label-md text-muted tabular-nums">03</span>
+              <span class="font-body text-body-md text-on-surface-variant">Glute Bridge</span>
+            </div>
+            <span class="font-label text-label-sm text-muted">Manual / planned</span>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- End Workout Confirmation Modal -->
+  <div id="end-modal" class="hidden fixed inset-0 z-50 bg-surface/80 flex items-center justify-center p-xl" role="dialog" aria-modal="true" aria-labelledby="end-modal-title">
+    <div class="bg-surface-container border border-outline rounded-xl p-2xl max-w-md w-full flex flex-col gap-lg">
+      <h2 id="end-modal-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">End workout early?</h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        You&#39;ve completed 1 full set and 8 repetitions of Set 02. FORMOS will save your progress and movement notes to Trainer Memory.
+      </p>
+      <div class="flex items-center justify-end gap-md pt-sm">
+        <button type="button" id="cancel-end-btn" class="px-lg py-md rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Continue session</button>
+        <a href="../overview/HomeDashboard.html" class="px-xl py-md rounded-full bg-primary text-on-primary font-label text-label-md">End &amp; save</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stateBtns = document.querySelectorAll('.live-state-btn');
+      const overlay = document.getElementById('camera-state-overlay');
+      const overlayIcon = document.getElementById('overlay-icon');
+      const overlayTitle = document.getElementById('overlay-title');
+      const overlayBody = document.getElementById('overlay-body');
+      const overlayAction = document.getElementById('overlay-action-btn');
+      const camDot = document.getElementById('cam-status-dot');
+      const camText = document.getElementById('cam-status-text');
+      const voicePill = document.getElementById('voice-conn-pill');
+      const coachStatus = document.getElementById('coach-orb-status');
+      const coachCaption = document.getElementById('coach-caption');
+      const metricConf = document.getElementById('metric-conf');
+      const metricAngle = document.getElementById('metric-angle');
+      const poseSvg = document.getElementById('pose-overlay-svg');
+
+      const configs = {
+        active: {
+          overlay: false,
+          pose: true,
+          camDot: 'bg-primary',
+          camText: 'Camera active · Tracking active',
+          conf: 'High · 96%',
+          confClass: 'font-title text-title-md text-success tabular-nums',
+          angle: '94°',
+          voiceOk: true,
+          coachStatus: 'FORMOS speaking',
+          coachCaption: '"Good work. Try maintaining a steady pace for your next four repetitions."'
+        },
+        positioning: {
+          overlay: true,
+          pose: false,
+          icon: 'center_focus_strong',
+          iconClass: 'material-symbols-outlined text-display-md text-primary',
+          title: 'Position yourself in frame',
+          body: 'Step back until your full body is visible. Turn sideways for squat tracking and keep your hips, knees, and ankles within the frame.',
+          action: 'Ready to start',
+          camDot: 'bg-warning',
+          camText: 'Reposition required',
+          conf: 'Waiting',
+          confClass: 'font-title text-title-md text-warning tabular-nums',
+          angle: '--',
+          voiceOk: true,
+          coachStatus: 'Waiting for frame',
+          coachCaption: '"Step back a couple of feet so I can see your ankles and hips clearly."'
+        },
+        low_conf: {
+          overlay: true,
+          pose: false,
+          icon: 'visibility_off',
+          iconClass: 'material-symbols-outlined text-display-md text-warning',
+          title: 'Tracking confidence low',
+          body: 'Lighting or camera angle is obscuring your knee landmarks. Pause rep counting until tracking stabilizes—do not guess.',
+          action: 'Recheck angle',
+          camDot: 'bg-warning',
+          camText: 'Tracking confidence low',
+          conf: 'Low · 41%',
+          confClass: 'font-title text-title-md text-warning tabular-nums',
+          angle: '--',
+          voiceOk: true,
+          coachStatus: 'Camera check',
+          coachCaption: '"I lost sight of your knees—angle the camera slightly lower so your movement stays clear."'
+        },
+        outside: {
+          overlay: true,
+          pose: false,
+          icon: 'person_off',
+          iconClass: 'material-symbols-outlined text-display-md text-warning',
+          title: 'You stepped outside the frame',
+          body: 'Move back into view so FORMOS can resume automatic repetition counting.',
+          action: 'Back in frame',
+          camDot: 'bg-warning',
+          camText: 'Outside camera frame',
+          conf: 'Lost',
+          confClass: 'font-title text-title-md text-warning tabular-nums',
+          angle: '--',
+          voiceOk: true,
+          coachStatus: 'Paused tracking',
+          coachCaption: '"Step back into frame whenever you\'re ready to continue Set 02."'
+        },
+        paused: {
+          overlay: true,
+          pose: false,
+          icon: 'pause_circle',
+          iconClass: 'material-symbols-outlined text-display-md text-on-surface',
+          title: 'Workout paused',
+          body: 'Take a breather. Say "Resume my workout" or tap Resume below when you are ready.',
+          action: 'Resume workout',
+          camDot: 'bg-muted',
+          camText: 'Camera paused',
+          conf: 'Paused',
+          confClass: 'font-title text-title-md text-on-surface-variant tabular-nums',
+          angle: '94°',
+          voiceOk: true,
+          coachStatus: 'Trainer paused',
+          coachCaption: '"Session paused. Let me know when you want to pick back up at rep 8."'
+        },
+        voice_off: {
+          overlay: false,
+          pose: true,
+          camDot: 'bg-primary',
+          camText: 'Camera active · Tracking active',
+          conf: 'High · 96%',
+          confClass: 'font-title text-title-md text-success tabular-nums',
+          angle: '94°',
+          voiceOk: false,
+          coachStatus: 'Voice unavailable',
+          coachCaption: 'Voice connection lost. Camera tracking, rep counter, and manual controls remain active.'
+        },
+        cam_denied: {
+          overlay: true,
+          pose: false,
+          icon: 'videocam_off',
+          iconClass: 'material-symbols-outlined text-display-md text-error',
+          title: 'Camera permission denied',
+          body: 'Allow browser camera access for automatic squat tracking, or switch to manual rep logging to continue this session.',
+          action: 'Switch to manual tracking',
+          camDot: 'bg-error',
+          camText: 'Camera permission denied',
+          conf: 'Unavailable',
+          confClass: 'font-title text-title-md text-error tabular-nums',
+          angle: '--',
+          voiceOk: true,
+          coachStatus: 'Manual fallback',
+          coachCaption: '"Camera access is off. I can still guide your tempo and count sets manually."'
+        }
+      };
+
+      function applyState(key) {
+        const c = configs[key];
+        if (!c) return;
+        overlay.classList.toggle('hidden', !c.overlay);
+        poseSvg.classList.toggle('hidden', !c.pose);
+        if (c.overlay) {
+          overlayIcon.textContent = c.icon;
+          overlayIcon.className = c.iconClass;
+          overlayTitle.textContent = c.title;
+          overlayBody.textContent = c.body;
+          overlayAction.textContent = c.action;
+        }
+        camDot.className = 'w-sm h-sm rounded-full ' + c.camDot;
+        camText.textContent = c.camText;
+        metricConf.textContent = c.conf;
+        metricConf.className = c.confClass;
+        metricAngle.textContent = c.angle;
+        coachStatus.textContent = c.coachStatus;
+        coachCaption.textContent = c.coachCaption;
+
+        if (c.voiceOk) {
+          voicePill.className = 'hidden md:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-outline text-success font-label text-label-sm';
+          voicePill.innerHTML = '<span class="w-sm h-sm rounded-full bg-success" aria-hidden="true"></span><span>Voice connected</span>';
+        } else {
+          voicePill.className = 'hidden md:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-error text-error font-label text-label-sm';
+          voicePill.innerHTML = '<span class="w-sm h-sm rounded-full bg-error" aria-hidden="true"></span><span>Voice unavailable</span>';
+        }
+
+        stateBtns.forEach(function (b) {
+          b.className = 'live-state-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm';
+        });
+        const activeBtn = document.querySelector('[data-live-state="' + key + '"]');
+        if (activeBtn) {
+          activeBtn.className = 'live-state-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm';
+        }
+      }
+
+      stateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyState(btn.getAttribute('data-live-state'));
+        });
+      });
+
+      overlayAction.addEventListener('click', function () {
+        applyState('active');
+      });
+
+      // Rep counter simulation
+      let reps = 8;
+      const repEl = document.getElementById('rep-count');
+      document.getElementById('sim-rep-btn').addEventListener('click', function () {
+        if (reps < 12) {
+          reps += 1;
+          repEl.textContent = reps < 10 ? '0' + reps : String(reps);
+          if (reps === 12) {
+            coachCaption.textContent = '"Set 02 complete! Take 30 seconds to recover before your final set."';
+          }
+        }
+      });
+
+      // End workout modal
+      const modal = document.getElementById('end-modal');
+      document.getElementById('exit-workout-btn').addEventListener('click', function () { modal.classList.remove('hidden'); });
+      document.getElementById('end-workout-bar-btn').addEventListener('click', function () { modal.classList.remove('hidden'); });
+      document.getElementById('cancel-end-btn').addEventListener('click', function () { modal.classList.add('hidden'); });
+    })();
+  </script>
+
+
+</body></html>

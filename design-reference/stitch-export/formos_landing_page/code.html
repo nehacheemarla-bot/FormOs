@@ -1,0 +1,886 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Your Personal AI Fitness Trainer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.88; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes orbRingExpand {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    @keyframes orbRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes orbWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    .orb-idle-core { animation: orbBreathe 3.2s ease-in-out infinite; }
+    .orb-listening-ring-1 { animation: orbRingExpand 2.2s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    .orb-listening-ring-2 { animation: orbRingExpand 2.2s cubic-bezier(0.2, 0, 0, 1) 0.7s infinite; }
+    .orb-thinking-orbit { animation: orbRotate 5s linear infinite; }
+    .orb-wave-bar-1 { animation: orbWave 0.75s ease-in-out infinite; }
+    .orb-wave-bar-2 { animation: orbWave 0.75s ease-in-out 0.15s infinite; }
+    .orb-wave-bar-3 { animation: orbWave 0.75s ease-in-out 0.3s infinite; }
+    .orb-wave-bar-4 { animation: orbWave 0.75s ease-in-out 0.45s infinite; }
+    .orb-wave-bar-5 { animation: orbWave 0.75s ease-in-out 0.6s infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb-idle-core,
+      .orb-listening-ring-1,
+      .orb-listening-ring-2,
+      .orb-thinking-orbit,
+      .orb-wave-bar-1,
+      .orb-wave-bar-2,
+      .orb-wave-bar-3,
+      .orb-wave-bar-4,
+      .orb-wave-bar-5 {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Minimal Top Navigation -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-outline">
+    <div class="max-w-6xl mx-auto px-xl lg:px-2xl h-4xl flex items-center justify-between gap-xl">
+      <a href="#top" class="inline-flex items-center gap-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <!-- Custom FORMOS Motion Trajectory Symbol -->
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-headline-sm text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-2xl">
+        <a href="#how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">How it works</a>
+        <a href="#conversational-ai" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Trainer intelligence</a>
+        <a href="#movement-tracking" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Movement vision</a>
+        <a href="#product-preview" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Workspace</a>
+        <a href="#privacy" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Privacy</a>
+      </nav>
+
+      <div class="flex items-center gap-md">
+        <!-- COMPONENT: button-primary -->
+        <a href="#cta-final" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-opacity duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Meet your trainer</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero Section -->
+    <section class="max-w-6xl mx-auto px-xl lg:px-2xl pt-3xl pb-4xl lg:pt-4xl lg:pb-4xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
+        <!-- Left: Editorial Copy & CTAs -->
+        <div class="lg:col-span-6 flex flex-col gap-xl">
+          <div class="inline-flex items-center gap-sm self-start px-md py-xs rounded-full bg-surface-container-low border border-outline">
+            <span class="w-sm h-sm rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Voice-first personal training</span>
+          </div>
+
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
+            Train smarter. Move better. Become stronger.
+          </h1>
+
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose">
+            Meet the AI personal trainer that sees your movements, understands your goals and adapts to your progress.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-lg pt-sm">
+            <!-- COMPONENT: button-primary -->
+            <a href="#product-preview" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-opacity duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Meet your trainer</span>
+            </a>
+
+            <!-- COMPONENT: button-secondary -->
+            <a href="#how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-sm px-xl py-md rounded-full bg-surface-container text-on-surface border border-outline hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">See how it works</span>
+            </a>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted pt-sm">
+            Your form. Your progress. Your trainer.
+          </p>
+        </div>
+
+        <!-- Right: Athlete + CV Skeletal Landmarks + FORMOS Intelligence Orb -->
+        <div class="lg:col-span-6">
+          <div class="relative rounded-xl overflow-hidden bg-surface-container-low border border-outline">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyPy9og8sP7vDrYdHz7Da06PBP14nXzoDxB26YCpMuNkXr8VE3RXIoPjDC5cGa6VDJ6YLS03i_zCBQpiZnniFIC_pF-SaxLlDtgXtTogPPVLzu8GGGiYiLxeUxKT5O82v1-goEigho9NTiKGxxfKjzYrnC_i0E8gjObYTQ3GAVP4kznvQgA5owIhQW6Sl3SjDYtXsovR7Qp3C0x3t_lkw-LAhEERadlFRg7ok_otIU1UJbN6WQ" alt="Athlete performing a controlled bodyweight squat with FORMOS real-time computer vision tracking" class="w-full h-auto object-cover block">
+
+            <!-- Subtle Computer Vision Skeletal Landmarks Overlay -->
+            <svg viewBox="0 0 640 480" fill="none" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+              <!-- Posture & Kinetic Chain Lines -->
+              <path d="M312 118 L294 176 L262 248 L278 332 L268 412" stroke="#C7F950" stroke-width="1.8" stroke-opacity="0.75" stroke-dasharray="4 4"></path>
+              <path d="M294 176 L352 184 L388 240" stroke="#C7F950" stroke-width="1.5" stroke-opacity="0.65"></path>
+              <path d="M262 248 L338 254 L362 334 L374 410" stroke="#C7F950" stroke-width="1.8" stroke-opacity="0.75"></path>
+              <!-- Joint Landmarks -->
+              <circle cx="312" cy="118" r="4" fill="#C7F950"></circle>
+              <circle cx="294" cy="176" r="5" fill="#C7F950"></circle>
+              <circle cx="352" cy="184" r="4" fill="#F5F5F5"></circle>
+              <circle cx="262" cy="248" r="5" fill="#C7F950"></circle>
+              <circle cx="338" cy="254" r="5" fill="#C7F950"></circle>
+              <circle cx="278" cy="332" r="5" fill="#C7F950"></circle>
+              <circle cx="362" cy="334" r="5" fill="#C7F950"></circle>
+              <circle cx="268" cy="412" r="4" fill="#56D69A"></circle>
+              <circle cx="374" cy="410" r="4" fill="#56D69A"></circle>
+            </svg>
+
+            <!-- Compact FORMOS Intelligence Orb Indicator (Top-Left) -->
+            <div class="absolute top-lg left-lg flex items-center gap-md px-lg py-md rounded-xl bg-surface border border-outline">
+              <div class="relative w-2xl h-2xl flex items-center justify-center">
+                <svg viewBox="0 0 48 48" class="w-full h-full" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20" stroke="#C7F950" stroke-opacity="0.25" stroke-width="1.5" fill="none" class="orb-listening-ring-1" style="transform-box: fill-box; transform-origin: center;"></circle>
+                  <circle cx="24" cy="24" r="14" fill="#263500" stroke="#C7F950" stroke-width="1.5" class="orb-idle-core" style="transform-box: fill-box; transform-origin: center;"></circle>
+                  <circle cx="24" cy="24" r="6" fill="#C7F950"></circle>
+                </svg>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Trainer active</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary tabular-nums">Depth 94% · Keep chest tall</span>
+              </div>
+            </div>
+
+            <!-- Live Rep Counter Pill (Bottom-Right) -->
+            <div class="absolute bottom-lg right-lg flex items-center gap-lg px-lg py-md rounded-xl bg-surface border border-outline">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Set 2 · Goblet squat</span>
+                <span data-design-text-token="metric-md" class="font-metric text-metric-md text-on-surface tabular-nums">08 <span class="text-body-md text-on-surface-variant">/ 10 reps</span></span>
+              </div>
+              <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container text-success font-label text-label-sm">
+                <span class="w-sm h-sm rounded-full bg-success" aria-hidden="true"></span>
+                Verified
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Intelligence Loop: Observe -> Understand -> Coach -> Verify -> Remember -> Adapt -->
+    <section id="how-it-works" class="border-y border-outline bg-surface-container-low py-4xl">
+      <div class="max-w-6xl mx-auto px-xl lg:px-2xl">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-xl mb-3xl">
+          <div class="max-w-xl">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface mb-md text-balance">
+              How FORMOS thinks with you
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Every session follows a continuous coaching loop—combining real-time movement vision with persistent memory so your trainer knows what worked last week and what you need today.
+            </p>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">
+            Continuous coaching loop
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-lg">
+          <!-- Step 1 -->
+          <div class="bg-surface border border-outline rounded-lg p-xl flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">visibility</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">01</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-xs">Observe</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tracks 33 skeletal landmarks and tempo in real time.</p>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="bg-surface border border-outline rounded-lg p-xl flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">psychology</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">02</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-xs">Understand</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Detects fatigue, asymmetry, and your readiness cues.</p>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="bg-surface border border-outline rounded-lg p-xl flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">record_voice_over</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">03</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-xs">Coach</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Delivers calm, timely voice cues mid-rep without clutter.</p>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="bg-surface border border-outline rounded-lg p-xl flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">04</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-xs">Verify</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Confirms range of motion and clean rep completion.</p>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="bg-surface border border-outline rounded-lg p-xl flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">bookmark_check</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">05</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-xs">Remember</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Saves form notes, PRs, and joint feedback across weeks.</p>
+            </div>
+          </div>
+
+          <!-- Step 6 -->
+          <div class="bg-surface border border-outline rounded-lg p-xl flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between">
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">06</span>
+            </div>
+            <div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-xs">Adapt</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Adjusts load, rest, and movement selection automatically.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Conversational Intelligence & Signature FORMOS Orb States -->
+    <section id="conversational-ai" class="max-w-6xl mx-auto px-xl lg:px-2xl py-4xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
+        <!-- Left: Interactive Orb Showcase -->
+        <div class="lg:col-span-6 bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col items-center justify-between gap-2xl">
+          <div class="w-full flex items-center justify-between">
+            <span id="orb-state-label" data-design-text-token="label-md" class="font-label text-label-md text-primary">State: Listening</span>
+            <span id="orb-state-badge" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant px-md py-xs rounded-full bg-surface border border-outline">Voice-first</span>
+          </div>
+
+          <!-- Signature FORMOS Intelligence Orb -->
+          <div class="relative w-48 h-48 flex items-center justify-center my-lg" id="orb-canvas">
+            <!-- Listening Rings -->
+            <svg viewBox="0 0 200 200" class="w-full h-full" aria-hidden="true">
+              <circle id="orb-outer-ring" cx="100" cy="100" r="82" stroke="#C7F950" stroke-opacity="0.28" stroke-width="1.5" fill="none" class="orb-listening-ring-1" style="transform-box: fill-box; transform-origin: center;"></circle>
+              <circle id="orb-mid-ring" cx="100" cy="100" r="68" stroke="#C7F950" stroke-opacity="0.45" stroke-width="1.5" fill="none" class="orb-listening-ring-2" style="transform-box: fill-box; transform-origin: center;"></circle>
+              <!-- Thinking Orbit Arcs -->
+              <g id="orb-orbit-group" class="hidden orb-thinking-orbit" style="transform-box: fill-box; transform-origin: center;">
+                <circle cx="100" cy="100" r="64" stroke="#C7F950" stroke-width="2" stroke-dasharray="48 24 12 24" fill="none"></circle>
+                <circle cx="100" cy="36" r="4" fill="#C7F950"></circle>
+              </g>
+              <!-- Core Orb -->
+              <circle id="orb-core-bg" cx="100" cy="100" r="46" fill="#263500" stroke="#C7F950" stroke-width="2" class="orb-idle-core" style="transform-box: fill-box; transform-origin: center;"></circle>
+              <circle id="orb-core-inner" cx="100" cy="100" r="22" fill="#C7F950" class="orb-idle-core" style="transform-box: fill-box; transform-origin: center;"></circle>
+              <!-- Speaking Waveform Bars -->
+              <g id="orb-wave-group" class="hidden">
+                <rect x="78" y="88" width="4" height="24" rx="2" fill="#101110" class="orb-wave-bar-1" style="transform-box: fill-box; transform-origin: center;"></rect>
+                <rect x="88" y="80" width="4" height="40" rx="2" fill="#101110" class="orb-wave-bar-2" style="transform-box: fill-box; transform-origin: center;"></rect>
+                <rect x="98" y="74" width="4" height="52" rx="2" fill="#101110" class="orb-wave-bar-3" style="transform-box: fill-box; transform-origin: center;"></rect>
+                <rect x="108" y="80" width="4" height="40" rx="2" fill="#101110" class="orb-wave-bar-4" style="transform-box: fill-box; transform-origin: center;"></rect>
+                <rect x="118" y="88" width="4" height="24" rx="2" fill="#101110" class="orb-wave-bar-5" style="transform-box: fill-box; transform-origin: center;"></rect>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Conversational Transcript / Recovery Message -->
+          <div class="w-full bg-surface border border-outline rounded-lg p-lg flex items-center justify-between gap-md">
+            <p id="orb-transcript" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+              &#34;My right shoulder feels tight today—can we swap overhead presses?&#34;
+            </p>
+            <button id="orb-reconnect-btn" type="button" class="hidden shrink-0 px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md">
+              Reconnect
+            </button>
+          </div>
+
+          <!-- State Selector Pills -->
+          <div class="w-full flex flex-wrap gap-sm" role="group" aria-label="Preview orb states">
+            <button type="button" data-orb-state="idle" class="orb-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm hover:text-on-surface">Idle</button>
+            <button type="button" data-orb-state="listening" class="orb-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm">Listening</button>
+            <button type="button" data-orb-state="thinking" class="orb-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm hover:text-on-surface">Thinking</button>
+            <button type="button" data-orb-state="speaking" class="orb-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm hover:text-on-surface">Speaking</button>
+            <button type="button" data-orb-state="monitoring" class="orb-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm hover:text-on-surface">Monitoring</button>
+            <button type="button" data-orb-state="paused" class="orb-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm hover:text-on-surface">Paused</button>
+            <button type="button" data-orb-state="disconnected" class="orb-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm hover:text-on-surface">Disconnected</button>
+            <button type="button" data-orb-state="error" class="orb-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm hover:text-on-surface">Error</button>
+          </div>
+        </div>
+
+        <!-- Right: Conversational Intelligence Copy -->
+        <div class="lg:col-span-6 flex flex-col gap-xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+            Talk to your trainer like a person, not a menu
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            No tapping through tiny workout logs between sets. Ask for a form check, mention a tight hamstring, or adjust today&#39;s intensity naturally by voice.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg pt-sm">
+            <div class="bg-surface-container-low border border-outline rounded-lg p-xl flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">graphic_eq</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Expressive voice states</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">The FORMOS orb signals when it is listening, thinking, or speaking—never cluttering your screen.</p>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-lg p-xl flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">swap_horiz</span>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Mid-session adaptation</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Swaps exercises on the fly when equipment is busy or a joint feels fatigued.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real-Time Movement Tracking (Alternating Editorial Layout) -->
+    <section id="movement-tracking" class="max-w-6xl mx-auto px-xl lg:px-2xl py-4xl border-t border-outline">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
+        <!-- Left: Copy & Telemetry -->
+        <div class="lg:col-span-5 flex flex-col gap-xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+            Real-time movement vision, zero wearables required
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            Using your laptop or phone camera, FORMOS maps joint alignment, depth, and eccentric tempo—giving you immediate audio feedback before bad habits set in.
+          </p>
+
+          <div class="grid grid-cols-3 gap-md pt-sm">
+            <div class="bg-surface-container-low border border-outline rounded-lg p-lg">
+              <span data-design-text-token="metric-md" class="font-metric text-metric-md text-primary tabular-nums block">94%</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Form score</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-lg p-lg">
+              <span data-design-text-token="metric-md" class="font-metric text-metric-md text-on-surface tabular-nums block">2.1s</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Eccentric tempo</span>
+            </div>
+            <div class="bg-surface-container-low border border-outline rounded-lg p-lg">
+              <span data-design-text-token="metric-md" class="font-metric text-metric-md text-success tabular-nums block">102°</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Knee flexion</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Athlete Lunge + Skeletal Tracking -->
+        <div class="lg:col-span-7">
+          <div class="relative rounded-xl overflow-hidden bg-surface-container-low border border-outline">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBOnzuKrR7WS1TEX2DCXMrWVy4zK8MDpPU1Y4uN3tewEvXpsqw0WbQBavBiyxKPEnWlTSRAMJU49QgF6bJUsqxGxVbN7_4RyTNFd55PjwE5wvLz7AHRU5s97gII5geFHo-XKRA4d39dweVB6gIiSjgY92dtvyQmbk3i-qkeUN8aI4Su3Uyn1j1zWI7dsT-kQY2aG_9CfD0uttqNAPveMlLX9VfqmJ_-2ZONuSl5TPFEoaSuSKjtoA" alt="Athlete holding a split squat lunge with computer vision joint angle tracking" class="w-full h-auto object-cover block">
+            <svg viewBox="0 0 640 480" fill="none" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+              <path d="M316 112 L310 184 L306 254 L238 318 L224 402" stroke="#C7F950" stroke-width="2" stroke-opacity="0.8"></path>
+              <path d="M306 254 L388 320 L414 402" stroke="#56D69A" stroke-width="2" stroke-opacity="0.8"></path>
+              <circle cx="316" cy="112" r="4" fill="#C7F950"></circle>
+              <circle cx="310" cy="184" r="5" fill="#C7F950"></circle>
+              <circle cx="306" cy="254" r="5" fill="#C7F950"></circle>
+              <circle cx="238" cy="318" r="5" fill="#C7F950"></circle>
+              <circle cx="388" cy="320" r="5" fill="#56D69A"></circle>
+            </svg>
+            <div class="absolute bottom-lg left-lg px-lg py-sm rounded-full bg-surface border border-outline flex items-center gap-sm">
+              <span class="w-sm h-sm rounded-full bg-success" aria-hidden="true"></span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Front shin vertical · Pelvis level</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personalized Coaching & Memory/Progress -->
+    <section class="max-w-6xl mx-auto px-xl lg:px-2xl py-4xl border-t border-outline">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
+        <!-- Left: Coaching Session Image -->
+        <div class="lg:col-span-6">
+          <div class="relative rounded-xl overflow-hidden bg-surface-container-low border border-outline">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBqnjD8mvhs5Nr6rDuLMlna6KnrXDq6m13-n4Va4o8c_dGVO_9J7ShYRMmfrewWynFkKbN7J_2TaSa-6w5LoPA7l59Lo9wagL_YAlOn4R0-J_K6IiT_lOycTqAAF6m6VGcbnPsjQaSLRv1TIQazHdq4Bu_BzYrwrQRhD_3dTNrbo2uUWnfHUGRva8-Ji5H9zwc2WXUJ9lwJxQYXzPNjZMYDnnsXUimOkFZjoFUYSFJSx-vBfTX2qNsMwUk" alt="Athlete resting between sets in a dark minimalist home gym" class="w-full h-auto object-cover block">
+            <div class="absolute bottom-lg left-lg right-lg bg-surface border border-outline rounded-lg p-lg flex items-start gap-md">
+              <span class="material-symbols-outlined text-primary text-title-lg shrink-0" aria-hidden="true">memory</span>
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary block mb-xs">Trainer memory · Updated today</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  &#34;Left hip stabilized well on split squats. Ready to progress to 16 kg goblet squats next Tuesday.&#34;
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Memory & Progress Copy -->
+        <div class="lg:col-span-6 flex flex-col gap-xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+            A trainer that remembers every session and grows with you
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            Generic workout apps reset your context every Monday. FORMOS keeps a persistent coaching memory of your mobility wins, lingering soreness, and personal records.
+          </p>
+
+          <div class="flex flex-col gap-md">
+            <div class="flex items-start gap-md p-lg rounded-lg bg-surface-container-low border border-outline">
+              <span class="material-symbols-outlined text-primary text-title-lg mt-xs" aria-hidden="true">trending_up</span>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Meaningful progression</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tracks movement quality alongside volume—so you only add weight when your form earns it.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-md p-lg rounded-lg bg-surface-container-low border border-outline">
+              <span class="material-symbols-outlined text-primary text-title-lg mt-xs" aria-hidden="true">history</span>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Transparent trainer memory</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Inspect, edit, or clear what your trainer remembers about your injuries, equipment, and goals at any time.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Product Preview -->
+    <section id="product-preview" class="bg-surface-container-low border-y border-outline py-4xl">
+      <div class="max-w-6xl mx-auto px-xl lg:px-2xl">
+        <div class="max-w-2xl mb-3xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface mb-md text-balance">
+            Inside the FORMOS workspace
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Built for focus before, during, and after your workout—with persistent voice trainer access from every view.
+          </p>
+        </div>
+
+        <!-- Desktop App Shell Preview Frame -->
+        <div class="rounded-xl border border-outline bg-surface overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <!-- Compact Desktop Sidebar -->
+          <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r border-outline bg-surface-container-low p-xl flex flex-col justify-between gap-xl">
+            <div class="flex flex-col gap-xl">
+              <div class="flex items-center gap-sm">
+                <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                  <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.4" stroke-linecap="round"></path>
+                  <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.4" stroke-linecap="round"></path>
+                </svg>
+                <span class="font-display text-title-lg text-on-surface">formos.</span>
+              </div>
+
+              <nav aria-label="Application preview navigation" class="flex flex-col gap-xs">
+                <div class="flex items-center gap-md px-md py-sm rounded-md bg-surface-container text-primary font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                  <span>Overview</span>
+                </div>
+                <div class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+                  <span>AI Trainer</span>
+                </div>
+                <div class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+                  <span>Workouts</span>
+                </div>
+                <div class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">videocam</span>
+                  <span>Live Session</span>
+                </div>
+                <div class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+                  <span>Progress</span>
+                </div>
+                <div class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">emoji_events</span>
+                  <span>Personal Records</span>
+                </div>
+                <div class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+                  <span>History</span>
+                </div>
+                <div class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+                  <span>My Trainer Memory</span>
+                </div>
+                <div class="flex items-center gap-md px-md py-sm rounded-md text-on-surface-variant font-label text-label-md">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+                  <span>Settings</span>
+                </div>
+              </nav>
+            </div>
+
+            <!-- Persistent Voice Assistant Access Point -->
+            <div class="p-md rounded-lg bg-surface border border-outline flex items-center gap-md">
+              <div class="w-xl h-xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+                <span class="w-sm h-sm rounded-full bg-primary"></span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Talk to trainer</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Always ready</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main Overview Preview Canvas -->
+          <div class="lg:col-span-9 p-2xl flex flex-col gap-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-lg pb-lg border-b border-outline">
+              <div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary block mb-xs">Good morning, Alex</span>
+                <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Lower body strength &amp; ankle mobility</h3>
+              </div>
+              <button type="button" class="inline-flex items-center gap-sm px-xl py-md rounded-full bg-primary text-on-primary font-label text-label-lg self-start">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span>Start live session</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+              <div class="bg-surface-container-low border border-outline rounded-lg p-xl flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Weekly streak</span>
+                <span data-design-text-token="metric-xl" class="font-metric text-metric-xl-mobile text-on-surface tabular-nums">4 <span class="text-body-md text-on-surface-variant">sessions</span></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-success">+1 from last week</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline rounded-lg p-xl flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Form consistency</span>
+                <span data-design-text-token="metric-xl" class="font-metric text-metric-xl-mobile text-primary tabular-nums">93%</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Across 142 tracked reps</span>
+              </div>
+              <div class="bg-surface-container-low border border-outline rounded-lg p-xl flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Readiness</span>
+                <span data-design-text-token="metric-xl" class="font-metric text-metric-xl-mobile text-on-surface tabular-nums">Optimal</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">42 min planned today</span>
+              </div>
+            </div>
+
+            <!-- Trainer Note Card -->
+            <div class="bg-surface-container border border-outline rounded-lg p-xl flex flex-col sm:flex-row sm:items-center justify-between gap-lg">
+              <div class="flex items-start gap-md">
+                <div class="w-2xl h-2xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+                  <span class="w-md h-md rounded-full bg-primary"></span>
+                </div>
+                <div>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface block mb-xs">Trainer briefing</span>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                    &#34;We&#39;ll open with 4 minutes of ankle dorsiflexion before your goblet squats—your depth improved 6% last session.&#34;
+                  </p>
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary shrink-0">Listen →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Local Camera Processing -->
+    <section id="privacy" class="max-w-6xl mx-auto px-xl lg:px-2xl py-4xl">
+      <div class="bg-surface-container-low border border-outline rounded-xl p-2xl lg:p-3xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-lg">
+          <div class="inline-flex items-center gap-sm self-start px-md py-xs rounded-full bg-surface border border-outline">
+            <span class="material-symbols-outlined text-success text-title-md" aria-hidden="true">lock</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Local-first privacy</span>
+          </div>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+            Your camera feed never leaves your device
+          </h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            All computer vision pose estimation runs locally in your browser. FORMOS processes skeletal coordinates in real time—never recording, uploading, or storing raw video.
+          </p>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-1 gap-md">
+          <div class="p-lg rounded-lg bg-surface border border-outline flex items-center gap-md">
+            <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">videocam_off</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Zero video recording or cloud upload</span>
+          </div>
+          <div class="p-lg rounded-lg bg-surface border border-outline flex items-center gap-md">
+            <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">memory</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">On-device skeletal landmark processing</span>
+          </div>
+          <div class="p-lg rounded-lg bg-surface border border-outline flex items-center gap-md">
+            <span class="material-symbols-outlined text-success text-title-lg" aria-hidden="true">delete_sweep</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Full control over your Trainer Memory</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Call to Action -->
+    <section id="cta-final" class="max-w-6xl mx-auto px-xl lg:px-2xl py-4xl border-t border-outline">
+      <div class="flex flex-col items-start lg:items-center lg:text-center gap-xl max-w-2xl mx-auto">
+        <div class="w-3xl h-3xl rounded-full bg-primary-container border border-primary flex items-center justify-center">
+          <span class="w-lg h-lg rounded-full bg-primary orb-idle-core"></span>
+        </div>
+        <h2 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance">
+          Your form. Your progress. Your trainer.
+        </h2>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+          A trainer that sees you, understands you and grows with you.
+        </p>
+        <div class="flex flex-wrap items-center gap-lg pt-sm">
+          <a href="#top" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm px-2xl py-lg rounded-full bg-primary text-on-primary hover:opacity-90 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-opacity duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Meet your trainer</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-outline py-2xl">
+    <div class="max-w-6xl mx-auto px-xl lg:px-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-lg">
+      <div class="flex items-center gap-sm">
+        <span class="font-display text-title-lg text-on-surface">formos.</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Athletic Conversational Intelligence</span>
+      </div>
+      <div class="flex items-center gap-xl">
+        <a href="#how-it-works" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">How it works</a>
+        <a href="#privacy" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Privacy</a>
+        <a href="#product-preview" class="font-body text-body-sm text-on-surface-variant hover:text-on-surface">Workspace</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Orb State Script -->
+  <script>
+    (function () {
+      const states = {
+        idle: {
+          label: 'State: Idle',
+          badge: 'Ready',
+          transcript: '"Whenever you\'re ready, step into frame and tell me how your body feels today."',
+          outerRing: false,
+          orbit: false,
+          wave: false,
+          coreColor: '#C7F950',
+          bgColor: '#263500',
+          reconnect: false
+        },
+        listening: {
+          label: 'State: Listening',
+          badge: 'Voice-first',
+          transcript: '"My right shoulder feels tight today—can we swap overhead presses?"',
+          outerRing: true,
+          orbit: false,
+          wave: false,
+          coreColor: '#C7F950',
+          bgColor: '#263500',
+          reconnect: false
+        },
+        thinking: {
+          label: 'State: Thinking',
+          badge: 'Adapting plan',
+          transcript: 'Checking your shoulder mobility notes from Tuesday and adjusting today\'s push block...',
+          outerRing: false,
+          orbit: true,
+          wave: false,
+          coreColor: '#C7F950',
+          bgColor: '#263500',
+          reconnect: false
+        },
+        speaking: {
+          label: 'State: Speaking',
+          badge: 'Coaching cue',
+          transcript: '"Got it. Let\'s switch to landmine presses and add two minutes of thoracic openers first."',
+          outerRing: false,
+          orbit: false,
+          wave: true,
+          coreColor: '#C7F950',
+          bgColor: '#263500',
+          reconnect: false
+        },
+        monitoring: {
+          label: 'State: Workout monitoring',
+          badge: 'Live camera',
+          transcript: '"Rep 6 clean. Slow the descent by half a second on these last two."',
+          outerRing: true,
+          orbit: false,
+          wave: false,
+          coreColor: '#56D69A',
+          bgColor: '#171917',
+          reconnect: false
+        },
+        paused: {
+          label: 'State: Paused',
+          badge: 'Rest timer',
+          transcript: 'Session paused. Say "resume" or tap when you\'re ready for set 3.',
+          outerRing: false,
+          orbit: false,
+          wave: false,
+          coreColor: '#A3A7A0',
+          bgColor: '#1C1E1C',
+          reconnect: false
+        },
+        disconnected: {
+          label: 'State: Disconnected',
+          badge: 'Offline',
+          transcript: 'Voice connection resting. Reconnect to resume hands-free coaching.',
+          outerRing: false,
+          orbit: false,
+          wave: false,
+          coreColor: '#858985',
+          bgColor: '#171917',
+          reconnect: true
+        },
+        error: {
+          label: 'State: Error',
+          badge: 'Action needed',
+          transcript: 'Microphone access was interrupted. Allow mic permission to continue.',
+          outerRing: false,
+          orbit: false,
+          wave: false,
+          coreColor: '#FF6464',
+          bgColor: '#1C1E1C',
+          reconnect: true
+        }
+      };
+
+      const buttons = document.querySelectorAll('.orb-btn');
+      const labelEl = document.getElementById('orb-state-label');
+      const badgeEl = document.getElementById('orb-state-badge');
+      const transcriptEl = document.getElementById('orb-transcript');
+      const outerRing = document.getElementById('orb-outer-ring');
+      const midRing = document.getElementById('orb-mid-ring');
+      const orbitGroup = document.getElementById('orb-orbit-group');
+      const waveGroup = document.getElementById('orb-wave-group');
+      const coreBg = document.getElementById('orb-core-bg');
+      const coreInner = document.getElementById('orb-core-inner');
+      const reconnectBtn = document.getElementById('orb-reconnect-btn');
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-orb-state');
+          const cfg = states[key];
+          if (!cfg) return;
+
+          labelEl.textContent = cfg.label;
+          badgeEl.textContent = cfg.badge;
+          transcriptEl.textContent = cfg.transcript;
+
+          outerRing.classList.toggle('hidden', !cfg.outerRing);
+          midRing.classList.toggle('hidden', !cfg.outerRing);
+          orbitGroup.classList.toggle('hidden', !cfg.orbit);
+          waveGroup.classList.toggle('hidden', !cfg.wave);
+          reconnectBtn.classList.toggle('hidden', !cfg.reconnect);
+
+          coreBg.setAttribute('stroke', cfg.coreColor);
+          coreBg.setAttribute('fill', cfg.bgColor);
+          coreInner.setAttribute('fill', cfg.coreColor);
+          coreInner.setAttribute('r', cfg.wave ? '34' : '22');
+
+          buttons.forEach(function (b) {
+            b.className = 'orb-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm hover:text-on-surface';
+          });
+          btn.className = 'orb-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

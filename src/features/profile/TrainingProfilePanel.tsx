@@ -29,6 +29,7 @@ import type {
 } from '../../../server/trainingProfileTypes';
 import { defaultRecommendationStorage } from '../../services/recommendationStorage';
 import { useAppStore } from '../../stores/appStore';
+import type { WorkoutStatus } from '../../types/contracts';
 import {
   approveRecommendationInUI,
   dismissRecommendationInUI,
@@ -102,6 +103,7 @@ export interface TrainingProfileViewProps {
   storedRecords: StoredRecommendationRecord[];
   analytics: RecommendationAnalytics | null;
   currentTargetReps: number;
+  workoutStatus?: WorkoutStatus;
   loading: boolean;
   analyticsLoading: boolean;
   error: string | null;
@@ -125,6 +127,7 @@ export function TrainingProfileView({
   storedRecords,
   analytics,
   currentTargetReps,
+  workoutStatus,
   loading,
   analyticsLoading,
   error,
@@ -199,9 +202,16 @@ export function TrainingProfileView({
           <p className="text-sm font-medium text-slate-200">No Completed Workouts Yet</p>
           <p className="mt-1.5 text-xs text-slate-400">
             More completed workouts are needed before personalized target recommendations become
-            meaningful. Complete and save a squat session using &ldquo;End &amp; Summarize&rdquo; or
-            voice &ldquo;End my workout&rdquo;.
+            meaningful. Complete and save a squat session with at least 1 valid repetition using
+            &ldquo;End &amp; Summarize&rdquo; or voice &ldquo;End my workout&rdquo;.
           </p>
+          {(profile.overview.totalIncompleteWorkouts > 0 ||
+            profile.overview.totalCancelledWorkouts > 0) && (
+            <p className="mt-2 font-mono text-[11px] text-slate-500">
+              Recorded non-eligible sessions: {profile.overview.totalIncompleteWorkouts} incomplete •{' '}
+              {profile.overview.totalCancelledWorkouts} cancelled
+            </p>
+          )}
         </div>
       )}
 
@@ -315,7 +325,15 @@ export function TrainingProfileView({
                 <button
                   type="button"
                   onClick={onApprove}
-                  disabled={recommendation.recommendationStatus !== 'pending_approval'}
+                  disabled={
+                    recommendation.recommendationStatus !== 'pending_approval' ||
+                    workoutStatus === 'active'
+                  }
+                  title={
+                    workoutStatus === 'active'
+                      ? 'Pause or end your active workout before updating target repetitions'
+                      : undefined
+                  }
                   className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-600/20 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Check className="h-3.5 w-3.5" />
@@ -335,6 +353,14 @@ export function TrainingProfileView({
                 </button>
               </div>
             </div>
+
+            {workoutStatus === 'active' &&
+              recommendation.recommendationStatus === 'pending_approval' && (
+                <p className="rounded border border-amber-500/30 bg-amber-950/20 px-2.5 py-1.5 text-[11px] text-amber-200">
+                  Target updates are locked while a workout is active (WORKOUT_ACTIVE_TARGET_LOCKED).
+                  Pause or finish your workout first to approve this target.
+                </p>
+              )}
 
             <p className="text-slate-200">{recommendation.rationale}</p>
 
@@ -865,6 +891,7 @@ export function TrainingProfilePanel() {
   const currentSessionNotesLength = useAppStore((s) => s.currentSessionNotes.length);
   const toolLogs = useAppStore((s) => s.toolLogs);
   const currentTargetReps = useAppStore((s) => s.workout.targetReps);
+  const workoutStatus = useAppStore((s) => s.workout.status);
   const recommendationRevision = useAppStore((s) => s.recommendationRevision);
   const applyApprovedWorkoutTarget = useAppStore((s) => s.applyApprovedWorkoutTarget);
   const bumpRecommendationRevision = useAppStore((s) => s.bumpRecommendationRevision);
@@ -971,6 +998,7 @@ export function TrainingProfilePanel() {
     const res = approveRecommendationInUI({
       recommendation,
       analyzedSessionCount: profile?.analyzedSessionCount ?? 0,
+      workoutStatus,
       applyApprovedWorkoutTarget,
     });
     if (!res.ok) {
@@ -1043,6 +1071,7 @@ export function TrainingProfilePanel() {
       storedRecords={storedRecords}
       analytics={analytics}
       currentTargetReps={currentTargetReps}
+      workoutStatus={workoutStatus}
       loading={loading}
       analyticsLoading={analyticsLoading}
       error={error}

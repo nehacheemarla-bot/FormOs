@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Adaptive Coaching</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .orb-core-pulse { animation: orbBreathe 3s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Focused Workout Header -->
+  <header class="border-b border-outline bg-surface-container-low px-xl lg:px-2xl h-4xl flex items-center justify-between gap-lg shrink-0">
+    <div class="flex items-center gap-xl">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <div class="hidden sm:flex items-center gap-md pl-xl border-l border-outline">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary-container border border-primary text-primary font-label text-label-sm">
+          Adaptive coaching
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lower Body Strength · Set 03</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-lg">
+      <a href="LiveSession.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-surface border border-outline text-on-surface-variant hover:text-on-surface font-label text-label-md">
+        <span>Return to Live Session</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Adaptive Coaching Experience -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-xl lg:px-2xl py-2xl lg:py-3xl flex flex-col gap-2xl">
+
+    <!-- Scenario Switcher (Demonstrating all required adaptive scenarios) -->
+    <div class="flex flex-wrap items-center gap-xs" role="group" aria-label="Adaptive coaching scenarios">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted mr-xs">Scenario:</span>
+      <button type="button" data-scenario="fatigue" class="sc-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm">Reported fatigue</button>
+      <button type="button" data-scenario="rest" class="sc-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Extra rest</button>
+      <button type="button" data-scenario="shorter" class="sc-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Shorter workout</button>
+      <button type="button" data-scenario="tempo" class="sc-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Inconsistent tempo</button>
+      <button type="button" data-scenario="low_conf" class="sc-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Low tracking confidence</button>
+      <button type="button" data-scenario="pain" class="sc-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Reported pain (Safety)</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+
+      <!-- Left 5 cols: Conversational Exchange + Explainable Intelligence -->
+      <section aria-label="Trainer conversation" class="lg:col-span-5 bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col gap-xl">
+        <div class="flex items-center gap-md">
+          <div class="w-3xl h-3xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+            <div id="ad-orb-dot" class="w-lg h-lg rounded-full bg-primary orb-core-pulse"></div>
+          </div>
+          <div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary block">FORMOS Trainer</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Adapting in real time</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-lg">
+          <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Dwarak</span>
+            <p id="ad-user-msg" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              &#34;I&#39;m feeling tired. Can we make the next set easier?&#34;
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">FORMOS</span>
+            <p id="ad-trainer-msg" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface text-pretty">
+              &#34;Of course. You&#39;ve completed two sets. We can reduce your next set or extend your rest period.&#34;
+            </p>
+          </div>
+        </div>
+
+        <!-- Explainable Intelligence Breakdown -->
+        <div class="pt-lg border-t border-outline-variant flex flex-col gap-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Why this is recommended</span>
+          <div class="flex flex-col gap-sm font-body text-body-sm text-on-surface-variant">
+            <p><strong class="text-on-surface">Observed:</strong> <span id="ad-observed">You reported fatigue after Set 02 and your final 3 reps slowed from 2.6s to 3.4s.</span></p>
+            <p><strong class="text-on-surface">Relevance:</strong> <span id="ad-reason">Based on your reported fatigue and your current workout progress.</span></p>
+            <p><strong class="text-on-surface">If accepted:</strong> <span id="ad-effect">Updates Set 03 target and extends recovery before resuming.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 7 cols: Clear Before-and-After Adjustment Comparison & User Control -->
+      <section aria-label="Recommended workout adjustment" class="lg:col-span-7 bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col gap-2xl">
+        <div class="flex items-center justify-between pb-lg border-b border-outline">
+          <div>
+            <span id="ad-badge" data-design-text-token="label-md" class="font-label text-label-md text-primary block mb-xs">Recommended adjustment</span>
+            <h1 id="ad-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Lighten Set 03 &amp; extend rest</h1>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">You stay in control</span>
+        </div>
+
+        <!-- Before & After Comparison Grid -->
+        <div id="comparison-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-xl">
+          <!-- Original Plan -->
+          <div class="bg-surface border border-outline rounded-xl p-xl flex flex-col gap-lg">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-muted">Original plan · Set 03</span>
+            <div class="flex flex-col gap-md">
+              <div>
+                <span class="font-label text-label-sm text-muted block">Target repetitions</span>
+                <span id="orig-reps" class="font-metric text-metric-xl-mobile text-on-surface-variant tabular-nums">12 reps</span>
+              </div>
+              <div>
+                <span class="font-label text-label-sm text-muted block">Rest period</span>
+                <span id="orig-rest" class="font-metric text-metric-md text-on-surface-variant tabular-nums">30 seconds</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Suggested Adjustment -->
+          <div class="bg-surface border border-primary rounded-xl p-xl flex flex-col gap-lg">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Suggested adjustment</span>
+            <div class="flex flex-col gap-md">
+              <div>
+                <span class="font-label text-label-sm text-muted block">Target repetitions</span>
+                <span id="new-reps" class="font-metric text-metric-xl-mobile text-primary tabular-nums">8 reps</span>
+              </div>
+              <div>
+                <span class="font-label text-label-sm text-muted block">Rest period</span>
+                <span id="new-rest" class="font-metric text-metric-md text-on-surface tabular-nums">60 seconds</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Action Controls -->
+        <div class="pt-lg border-t border-outline flex flex-wrap items-center justify-between gap-md">
+          <div class="flex flex-wrap items-center gap-md">
+            <a id="ad-primary-cta" href="LiveSession.html" class="inline-flex items-center gap-sm px-2xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+              <span id="ad-primary-label">Accept adjustment</span>
+            </a>
+
+            <a id="ad-secondary-cta" href="LiveSession.html" class="inline-flex items-center gap-sm px-xl py-md rounded-full bg-surface border border-outline text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+              <span>Keep original plan</span>
+            </a>
+          </div>
+
+          <div class="flex items-center gap-md">
+            <a href="../trainer/AiTrainer.html" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">
+              Discuss with FORMOS
+            </a>
+            <a href="../overview/HomeDashboard.html" class="font-label text-label-md text-error hover:underline">
+              End workout
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const scenarios = {
+        fatigue: {
+          user: '"I\'m feeling tired. Can we make the next set easier?"',
+          trainer: '"Of course. You\'ve completed two sets. We can reduce your next set or extend your rest period."',
+          observed: 'You reported fatigue after Set 02 and your final 3 reps slowed from 2.6s to 3.4s.',
+          reason: 'Based on your reported fatigue and your current workout progress.',
+          effect: 'Updates Set 03 target and extends recovery before resuming.',
+          badge: 'Recommended adjustment',
+          title: 'Lighten Set 03 & extend rest',
+          origReps: '12 reps',
+          origRest: '30 seconds',
+          newReps: '8 reps',
+          newRest: '60 seconds',
+          primaryLabel: 'Accept adjustment',
+          primaryClass: 'inline-flex items-center gap-sm px-2xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-lg',
+          orbDot: 'w-lg h-lg rounded-full bg-primary orb-core-pulse'
+        },
+        rest: {
+          user: '"Give me another 30 seconds before we start."',
+          trainer: '"No problem. Adding 30 seconds to your recovery timer—breathe steadily."',
+          observed: 'User requested additional recovery time between sets.',
+          reason: 'Honoring your pacing preference keeps movement quality high.',
+          effect: 'Extends current rest timer to 60 seconds and updates memory preference.',
+          badge: 'Recovery adjustment',
+          title: 'Extend rest interval',
+          origReps: '12 reps',
+          origRest: '30 seconds',
+          newReps: '12 reps',
+          newRest: '60 seconds',
+          primaryLabel: 'Accept 60s rest',
+          primaryClass: 'inline-flex items-center gap-sm px-2xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-lg',
+          orbDot: 'w-lg h-lg rounded-full bg-primary orb-core-pulse'
+        },
+        shorter: {
+          user: '"I only have 5 minutes left—can we wrap up sooner?"',
+          trainer: '"Let\'s finish with one focused set of Bodyweight Squats and skip Glute Bridges today."',
+          observed: 'User requested a shorter remaining session.',
+          reason: 'Prioritizes your primary compound movement within your remaining time.',
+          effect: 'Completes workout after Set 03 and removes remaining floor block.',
+          badge: 'Time adaptation',
+          title: 'Finish after Set 03',
+          origReps: '3 exercises left',
+          origRest: '9 minutes',
+          newReps: '1 set left',
+          newRest: '3 minutes',
+          primaryLabel: 'Accept shorter finish',
+          primaryClass: 'inline-flex items-center gap-sm px-2xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-lg',
+          orbDot: 'w-lg h-lg rounded-full bg-primary orb-core-pulse'
+        },
+        tempo: {
+          user: '(Automatic observation during Set 02)',
+          trainer: '"Your last few reps sped up. Let\'s drop two reps and focus on a controlled 3-second descent."',
+          observed: 'Repetition tempo dropped from 2.8s to 1.5s across reps 6–8.',
+          reason: 'Slowing the tempo restores control without rushing through fatigue.',
+          effect: 'Sets Set 03 target to 10 controlled reps with tempo cues enabled.',
+          badge: 'Tempo coaching',
+          title: 'Prioritize tempo over volume',
+          origReps: '12 reps',
+          origRest: '30 seconds',
+          newReps: '10 controlled',
+          newRest: '45 seconds',
+          primaryLabel: 'Accept tempo focus',
+          primaryClass: 'inline-flex items-center gap-sm px-2xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-lg',
+          orbDot: 'w-lg h-lg rounded-full bg-primary orb-core-pulse'
+        },
+        low_conf: {
+          user: '(Camera tracking confidence dropped to 41%)',
+          trainer: '"My view of your knees isn\'t reliable right now. Let\'s reposition the camera rather than guessing your reps."',
+          observed: 'Tracking confidence fell below threshold—unreliable landmark data.',
+          reason: 'FORMOS never scores or judges movement from unreliable camera data.',
+          effect: 'Opens camera positioning guide before resuming Set 03.',
+          badge: 'Tracking reliability',
+          title: 'Reposition camera first',
+          origReps: 'Auto tracking',
+          origRest: '41% confidence',
+          newReps: 'Recalibrate',
+          newRest: 'Or switch manual',
+          primaryLabel: 'Reposition camera',
+          primaryClass: 'inline-flex items-center gap-sm px-2xl py-md rounded-full bg-warning text-on-warning hover:opacity-90 font-label text-label-lg',
+          orbDot: 'w-lg h-lg rounded-full bg-warning orb-core-pulse'
+        },
+        pain: {
+          user: '"My right knee feels sharp pain at the bottom of the squat."',
+          trainer: '"Let\'s stop this exercise right away. Sharp joint pain is a clear signal to rest—do not push through it."',
+          observed: 'User reported sharp joint pain during movement.',
+          reason: 'Safety first: FORMOS stops the session rather than modifying load on sharp pain.',
+          effect: 'Ends the active workout safely and logs a rest note in Trainer Memory.',
+          badge: 'Safety stop',
+          title: 'Stop workout & rest',
+          origReps: 'Set 03 active',
+          origRest: '12 reps planned',
+          newReps: 'Session stopped',
+          newRest: 'Rest & recover',
+          primaryLabel: 'Stop workout safely',
+          primaryClass: 'inline-flex items-center gap-sm px-2xl py-md rounded-full bg-error text-on-error hover:opacity-90 font-label text-label-lg',
+          orbDot: 'w-lg h-lg rounded-full bg-error orb-core-pulse'
+        }
+      };
+
+      const btns = document.querySelectorAll('.sc-btn');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const s = scenarios[btn.getAttribute('data-scenario')];
+          if (!s) return;
+          document.getElementById('ad-user-msg').textContent = s.user;
+          document.getElementById('ad-trainer-msg').textContent = s.trainer;
+          document.getElementById('ad-observed').textContent = s.observed;
+          document.getElementById('ad-reason').textContent = s.reason;
+          document.getElementById('ad-effect').textContent = s.effect;
+          document.getElementById('ad-badge').textContent = s.badge;
+          document.getElementById('ad-title').textContent = s.title;
+          document.getElementById('orig-reps').textContent = s.origReps;
+          document.getElementById('orig-rest').textContent = s.origRest;
+          document.getElementById('new-reps').textContent = s.newReps;
+          document.getElementById('new-rest').textContent = s.newRest;
+          document.getElementById('ad-primary-label').textContent = s.primaryLabel;
+          document.getElementById('ad-primary-cta').className = s.primaryClass;
+          document.getElementById('ad-orb-dot').className = s.orbDot;
+
+          btns.forEach(function (b) {
+            b.className = 'sc-btn px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm';
+          });
+          btn.className = 'sc-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

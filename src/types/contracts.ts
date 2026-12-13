@@ -57,9 +57,12 @@ export interface MovementMetrics {
 export interface WorkoutState {
   status: WorkoutStatus;
   exerciseId: string;
+  measurementType?: 'repetitions' | 'timed_hold';
   currentSet: number;
   targetReps: number;
+  holdTargetSeconds?: number;
   completedReps: number;
+  holdDurationMs?: number;
   restRemainingSeconds: number;
   startedAtIso: string | null;
   elapsedSeconds: number;

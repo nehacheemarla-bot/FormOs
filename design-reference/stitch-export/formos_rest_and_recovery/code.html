@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Rest and Recovery</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .orb-core-pulse { animation: orbBreathe 3s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Focused Workout Header (Continuity with Live Session) -->
+  <header class="border-b border-outline bg-surface-container-low px-xl lg:px-2xl h-4xl flex items-center justify-between gap-lg shrink-0">
+    <div class="flex items-center gap-xl">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <div class="hidden sm:flex items-center gap-md pl-xl border-l border-outline">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-outline text-primary font-label text-label-sm">
+          Rest interval
+        </span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lower Body Strength</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-lg">
+      <div class="flex items-center gap-xs px-md py-xs rounded-md bg-surface border border-outline">
+        <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">timer</span>
+        <span data-design-text-token="title-md" class="font-metric text-title-md text-on-surface tabular-nums">07:14</span>
+      </div>
+
+      <a href="LiveSession.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-surface border border-outline text-on-surface-variant hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+        <span>Back to camera</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Focused Rest Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-xl lg:px-2xl py-2xl lg:py-3xl grid grid-cols-1 lg:grid-cols-12 gap-3xl items-center">
+
+    <!-- Left 7 cols: Large Circular Countdown + Rest Controls -->
+    <section aria-label="Rest countdown" class="lg:col-span-7 flex flex-col items-center text-center gap-2xl">
+      <div class="flex items-center gap-md">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-success">Set 02 of 03 completed</span>
+        <span class="text-muted">·</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Exercise 01 of 03</span>
+      </div>
+
+      <!-- Large Circular Countdown Timer -->
+      <div class="relative w-72 h-72 flex items-center justify-center">
+        <svg viewBox="0 0 240 240" class="w-full h-full -rotate-90" aria-hidden="true">
+          <circle cx="120" cy="120" r="106" stroke="#2C302C" stroke-width="8" fill="none"></circle>
+          <circle id="rest-ring" cx="120" cy="120" r="106" stroke="#C7F950" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="666" stroke-dashoffset="166"></circle>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Rest remaining</span>
+          <span id="rest-timer-display" class="font-metric text-display-lg text-on-surface tabular-nums">00:30</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Next: Set 03 of 03</span>
+        </div>
+      </div>
+
+      <!-- Large Accessible Rest Controls -->
+      <div class="flex flex-wrap items-center justify-center gap-md">
+        <button type="button" id="add-15-btn" class="px-xl py-md rounded-full bg-surface-container-low border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg tabular-nums">
+          +15 sec
+        </button>
+        <button type="button" id="add-30-btn" class="px-xl py-md rounded-full bg-surface-container-low border border-outline text-on-surface hover:bg-surface-container font-label text-label-lg tabular-nums">
+          +30 sec
+        </button>
+        <a href="LiveSession.html" class="inline-flex items-center gap-sm px-2xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+          <span>Resume workout</span>
+        </a>
+        <a href="LiveSession.html" class="px-lg py-md rounded-full bg-surface border border-outline text-on-surface-variant hover:text-on-surface font-label text-label-md">
+          Skip rest
+        </a>
+        <a href="../overview/HomeDashboard.html" class="px-lg py-md rounded-full bg-surface border border-outline text-error hover:bg-surface-container font-label text-label-md">
+          End session
+        </a>
+      </div>
+    </section>
+
+    <!-- Right 5 cols: Medium Trainer Orb + Previous Set Summary + Upcoming Set Preview -->
+    <aside aria-label="Trainer guidance and set transition" class="lg:col-span-5 flex flex-col gap-xl">
+
+      <!-- Medium FORMOS Intelligence Orb + Voice Interaction -->
+      <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-lg">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-md">
+            <div class="w-3xl h-3xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+              <div class="w-lg h-lg rounded-full bg-primary orb-core-pulse"></div>
+            </div>
+            <div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary block">FORMOS speaking</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Voice ready</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Activate microphone" class="w-2xl h-2xl rounded-full bg-primary text-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+          </button>
+        </div>
+
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface text-pretty">
+          &#34;Nice work. Take 30 seconds before your next set. Let me know when you&#39;re ready.&#34;
+        </p>
+
+        <!-- Conversational Command Shortcuts -->
+        <div class="flex flex-wrap gap-xs pt-xs">
+          <button type="button" id="cmd-30-btn" class="px-md py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">&#34;Give me another 30s&#34;</button>
+          <a href="LiveSession.html" class="px-md py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">&#34;I&#39;m ready&#34;</a>
+          <a href="AdaptiveCoaching.html" class="px-md py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">&#34;Reduce my next set&#34;</a>
+        </div>
+      </div>
+
+      <!-- Previous Set Summary -->
+      <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Previous set · Set 02</span>
+          <span class="px-md py-xs rounded-full bg-surface border border-outline text-success font-label text-label-sm">Completed</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-md">
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted block">Repetitions</span>
+            <span data-design-text-token="metric-md" class="font-metric text-metric-md text-on-surface tabular-nums">12 / 12</span>
+          </div>
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted block">Avg tempo</span>
+            <span data-design-text-token="metric-md" class="font-metric text-metric-md text-on-surface tabular-nums">2.8s</span>
+          </div>
+        </div>
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+          Observation: Steady descent maintained across your final four repetitions.
+        </p>
+      </div>
+
+      <!-- Upcoming Set Preview -->
+      <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Up next</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Auto camera tracking</span>
+        </div>
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Bodyweight Squat · Set 03 of 03</h2>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">Target: 12 repetitions</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted pt-xs">
+          Cue: &#34;Keep your chest tall and drive evenly through mid-foot.&#34;
+        </p>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      let seconds = 30;
+      const display = document.getElementById('rest-timer-display');
+      function updateTimer(delta) {
+        seconds = Math.max(0, seconds + delta);
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        display.textContent = (mins < 10 ? '0' + mins : mins) + ':' + (secs < 10 ? '0' + secs : secs);
+      }
+      document.getElementById('add-15-btn').addEventListener('click', function () { updateTimer(15); });
+      document.getElementById('add-30-btn').addEventListener('click', function () { updateTimer(30); });
+      document.getElementById('cmd-30-btn').addEventListener('click', function () { updateTimer(30); });
+    })();
+  </script>
+
+
+</body></html>

@@ -107,7 +107,7 @@ function makeExecutor(
 
 describe('Phase 3B.2 A — Tool registry & Zod validation', () => {
   it('registers all required tools in schemas and Gemini declarations', () => {
-    expect(REGISTERED_TOOL_NAMES).toHaveLength(13);
+    expect(REGISTERED_TOOL_NAMES).toHaveLength(25);
     expect(FORMOS_FUNCTION_DECLARATIONS.map((d) => d.name)).toEqual(
       expect.arrayContaining([...REGISTERED_TOOL_NAMES]),
     );

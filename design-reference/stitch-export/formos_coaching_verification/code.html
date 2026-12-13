@@ -1,0 +1,520 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Coaching Verification</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .orb-core-pulse { animation: orbBreathe 3s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden flex items-center justify-between px-xl py-lg border-b border-outline bg-surface-container-low">
+    <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+        <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+        <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+      </svg>
+      <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+    </a>
+    <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation" class="p-sm rounded-md border border-outline text-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+    </button>
+  </header>
+
+  <!-- Shared Desktop Sidebar Shell -->
+  <aside id="app-sidebar" class="hidden lg:flex lg:w-64 shrink-0 bg-surface-container-low border-r border-outline flex-col justify-between p-xl min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-2xl">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm px-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-headline-sm text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <nav aria-label="Application navigation" class="flex flex-col gap-xs">
+        <a href="../overview/HomeDashboard.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span>Overview</span>
+        </a>
+        <a href="../trainer/AiTrainer.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+          <span>AI Trainer</span>
+        </a>
+        <a href="../workouts/WorkoutPlanner.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+          <span>Workouts</span>
+        </a>
+        <a href="CoachingVerification.html" aria-current="page" class="flex items-center gap-md px-md py-md rounded-md bg-surface-container text-primary border border-outline font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+          <span>Progress</span>
+        </a>
+        <a href="../completion/WorkoutCompletionReport.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">emoji_events</span>
+          <span>Personal Records</span>
+        </a>
+        <a href="../completion/WorkoutCompletionReport.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          <span>History</span>
+        </a>
+        <a href="../memory/TrainerMemory.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+          <span>Trainer Memory</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <a href="../trainer/AiTrainer.html" class="p-md rounded-lg bg-surface border border-outline hover:border-primary flex items-center gap-md transition-colors duration-state-change">
+        <div class="w-xl h-xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+          <span class="w-sm h-sm rounded-full bg-primary"></span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Talk to trainer</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Voice ready</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="flex flex-col gap-md pt-xl border-t border-outline-variant">
+      <div class="flex items-center gap-sm px-sm">
+        <span class="w-sm h-sm rounded-full bg-success shrink-0" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Connected · Vision ready</span>
+      </div>
+      <div class="flex items-center justify-between gap-sm p-sm rounded-lg bg-surface border border-outline">
+        <div class="flex items-center gap-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzZTrhx2Kk4tG2i50RVuklb92x3bb33byIq2ZA8IWZ2H8ZbF9qRwrL2yrApQAouD44gM0tPCpZN1A-MVWum_IPoOmVjC6mcczN-JgVt7WvHrtPvTY6-FCZKX3ggXvCX6ZcAdpDkTuUbRG19WOiuw284mYY-6-4vQKePl9duHDplUron7K0rn6bLMtRonwEgtMDumyrAk3--9mpgX5lo6h3vSLyGG_mw83ol7mu0Di1VtOGZhlb" alt="Dwarak" class="w-2xl h-2xl rounded-full object-cover">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Dwarak</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Strength focus</span>
+          </div>
+        </div>
+        <a href="#settings" aria-label="Open settings" class="p-xs text-on-surface-variant hover:text-on-surface rounded-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Coaching Verification Workspace -->
+  <main class="flex-1 min-w-0 px-xl lg:px-3xl py-2xl lg:py-3xl max-w-6xl mx-auto w-full flex flex-col gap-2xl">
+
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-xl pb-xl border-b border-outline">
+      <div class="flex flex-col gap-sm max-w-2xl">
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Coaching verification</span>
+          <span class="text-muted">·</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Bodyweight Squat · Set 02</span>
+        </div>
+        <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance">
+          Coaching that makes a difference.
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+          See how your movements changed after receiving personalized guidance.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-md">
+        <a href="../completion/WorkoutCompletionReport.html" class="px-xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-opacity duration-state-change">
+          View workout report
+        </a>
+        <a href="../trainer/AiTrainer.html" class="px-lg py-md rounded-full bg-surface-container-low border border-outline text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          Discuss with FORMOS
+        </a>
+      </div>
+    </header>
+
+    <!-- Coaching Intelligence Timeline (5 Stages) -->
+    <section aria-label="Coaching intelligence timeline" class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Coaching intelligence loop</h2>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Illustrative prototype data</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
+        <div class="bg-surface-container-low border border-outline rounded-xl p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">01 · Reps 1–3</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Observation</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Repetition tempo was inconsistent during the initial repetitions.</p>
+        </div>
+
+        <div class="bg-surface-container-low border border-outline rounded-xl p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums">02 · After Rep 3</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Coaching instruction</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">&#34;Try maintaining a steady pace throughout each repetition.&#34;</p>
+        </div>
+
+        <div class="bg-surface-container-low border border-outline rounded-xl p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">03 · Reps 4–6</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Subsequent movement</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Captured 3 valid camera-tracked repetitions after cue.</p>
+        </div>
+
+        <div class="bg-surface-container-low border border-outline rounded-xl p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">04 · 6 valid reps</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Measurement</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Compared 3 valid reps before vs 3 valid reps after coaching.</p>
+        </div>
+
+        <div class="bg-surface-container border border-primary rounded-xl p-lg flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">05 · Outcome</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Verified</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tempo variability dropped from 1.6s to 0.2s spread.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verification Outcome + State Switcher -->
+    <section aria-label="Verification outcome" class="bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col gap-lg">
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <span id="ver-icon" class="material-symbols-outlined text-headline-md text-success" aria-hidden="true">check_circle</span>
+          <div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted block">Verification outcome · 6 valid observations</span>
+            <h2 id="ver-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Target metric improved</h2>
+          </div>
+        </div>
+
+        <!-- State Switcher -->
+        <div class="flex flex-wrap gap-xs" role="group" aria-label="Preview verification states">
+          <button type="button" data-ver="improved" class="ver-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm">Improved</button>
+          <button type="button" data-ver="no_change" class="ver-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">No change</button>
+          <button type="button" data-ver="worsened" class="ver-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">Worsened</button>
+          <button type="button" data-ver="insufficient" class="ver-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">Insufficient data</button>
+          <button type="button" data-ver="progress" class="ver-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">In progress</button>
+        </div>
+      </div>
+
+      <p id="ver-body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-3xl">
+        Your repetition durations became more consistent after the coaching instruction. This reflects an observed change in your movement following the cue.
+      </p>
+    </section>
+
+    <!-- Before & After Comparison Chart + Trainer Explanation -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-stretch">
+
+      <!-- Left 7 cols: Clean Paired Bar Chart -->
+      <div class="lg:col-span-7 bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col justify-between gap-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+          <div>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Repetition duration comparison</h3>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Seconds per repetition (Illustrative prototype data)</span>
+          </div>
+          <div class="flex items-center gap-lg">
+            <span class="inline-flex items-center gap-xs font-label text-label-sm text-on-surface-variant">
+              <span class="w-md h-md rounded-sm bg-on-surface-variant" aria-hidden="true"></span> Before coaching
+            </span>
+            <span class="inline-flex items-center gap-xs font-label text-label-sm text-primary">
+              <span class="w-md h-md rounded-sm bg-primary" aria-hidden="true"></span> After coaching
+            </span>
+          </div>
+        </div>
+
+        <!-- Clean SVG Bar Chart with Explicit Axis Labels & Values -->
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 600 220" class="w-full h-auto" role="img" aria-label="Before and after repetition duration chart">
+            <!-- Horizontal Grid Lines -->
+            <line x1="48" y1="180" x2="580" y2="180" stroke="#2C302C" stroke-width="1"></line>
+            <line x1="48" y1="135" x2="580" y2="135" stroke="#222522" stroke-width="1" stroke-dasharray="4 4"></line>
+            <line x1="48" y1="90" x2="580" y2="90" stroke="#222522" stroke-width="1" stroke-dasharray="4 4"></line>
+            <line x1="48" y1="45" x2="580" y2="45" stroke="#222522" stroke-width="1" stroke-dasharray="4 4"></line>
+            <!-- Y Axis Labels -->
+            <text x="38" y="184" text-anchor="end" fill="#858985" font-family="Manrope, sans-serif" font-size="11">0s</text>
+            <text x="38" y="139" text-anchor="end" fill="#858985" font-family="Manrope, sans-serif" font-size="11">1.5s</text>
+            <text x="38" y="94" text-anchor="end" fill="#858985" font-family="Manrope, sans-serif" font-size="11">3.0s</text>
+            <text x="38" y="49" text-anchor="end" fill="#858985" font-family="Manrope, sans-serif" font-size="11">4.5s</text>
+
+            <!-- Divider between Before and After -->
+            <line x1="314" y1="28" x2="314" y2="180" stroke="#2C302C" stroke-width="1.5" stroke-dasharray="4 4"></line>
+            <text x="314" y="18" text-anchor="middle" fill="#C7F950" font-family="Manrope, sans-serif" font-size="11" font-weight="600">Coaching cue</text>
+
+            <!-- Before: Rep 1 (1.8s -> h=54), Rep 2 (3.4s -> h=102), Rep 3 (2.2s -> h=66) -->
+            <rect x="78" y="126" width="44" height="54" rx="6" fill="#A3A7A0"></rect>
+            <text x="100" y="118" text-anchor="middle" fill="#F5F5F5" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">1.8s</text>
+            <text x="100" y="200" text-anchor="middle" fill="#A3A7A0" font-family="Manrope, sans-serif" font-size="11">Rep 1</text>
+
+            <rect x="158" y="78" width="44" height="102" rx="6" fill="#A3A7A0"></rect>
+            <text x="180" y="70" text-anchor="middle" fill="#F5F5F5" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">3.4s</text>
+            <text x="180" y="200" text-anchor="middle" fill="#A3A7A0" font-family="Manrope, sans-serif" font-size="11">Rep 2</text>
+
+            <rect x="238" y="114" width="44" height="66" rx="6" fill="#A3A7A0"></rect>
+            <text x="260" y="106" text-anchor="middle" fill="#F5F5F5" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">2.2s</text>
+            <text x="260" y="200" text-anchor="middle" fill="#A3A7A0" font-family="Manrope, sans-serif" font-size="11">Rep 3</text>
+
+            <!-- After: Rep 4 (2.5s -> h=75), Rep 5 (2.7s -> h=81), Rep 6 (2.6s -> h=78) -->
+            <rect x="348" y="105" width="44" height="75" rx="6" fill="#C7F950"></rect>
+            <text x="370" y="97" text-anchor="middle" fill="#C7F950" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">2.5s</text>
+            <text x="370" y="200" text-anchor="middle" fill="#F5F5F5" font-family="Manrope, sans-serif" font-size="11">Rep 4</text>
+
+            <rect x="428" y="99" width="44" height="81" rx="6" fill="#C7F950"></rect>
+            <text x="450" y="91" text-anchor="middle" fill="#C7F950" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">2.7s</text>
+            <text x="450" y="200" text-anchor="middle" fill="#F5F5F5" font-family="Manrope, sans-serif" font-size="11">Rep 5</text>
+
+            <rect x="508" y="102" width="44" height="78" rx="6" fill="#C7F950"></rect>
+            <text x="530" y="94" text-anchor="middle" fill="#C7F950" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">2.6s</text>
+            <text x="530" y="200" text-anchor="middle" fill="#F5F5F5" font-family="Manrope, sans-serif" font-size="11">Rep 6</text>
+          </svg>
+        </div>
+
+        <!-- Summary Stats Row -->
+        <div class="grid grid-cols-3 gap-md pt-md border-t border-outline-variant">
+          <div>
+            <span class="font-label text-label-sm text-muted block">Avg before / after</span>
+            <span class="font-metric text-title-lg text-on-surface tabular-nums">2.47s → 2.60s</span>
+          </div>
+          <div>
+            <span class="font-label text-label-sm text-muted block">Tempo variability</span>
+            <span class="font-metric text-title-lg text-primary tabular-nums">1.6s → 0.2s</span>
+          </div>
+          <div>
+            <span class="font-label text-label-sm text-muted block">Valid observations</span>
+            <span class="font-metric text-title-lg text-on-surface tabular-nums">3 vs 3 reps</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 5 cols: Compact FORMOS Orb Explanation + Supported Metrics -->
+      <div class="lg:col-span-5 flex flex-col gap-xl">
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-lg flex-1">
+          <div class="flex items-center gap-md">
+            <div class="w-2xl h-2xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+              <div class="w-md h-md rounded-full bg-primary orb-core-pulse"></div>
+            </div>
+            <div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary block">Explain this improvement</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Ask FORMOS</span>
+            </div>
+          </div>
+
+          <p id="ver-orb-reply" data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+            &#34;Your first three squats swung between 1.8 and 3.4 seconds. After slowing your descent, all three reps landed within 0.2 seconds of each other.&#34;
+          </p>
+
+          <div class="flex flex-col gap-xs">
+            <button type="button" data-q="why" class="ver-q-btn text-left px-md py-sm rounded-lg bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">
+              &#34;Why did you give me this instruction?&#34;
+            </button>
+            <button type="button" data-q="next" class="ver-q-btn text-left px-md py-sm rounded-lg bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">
+              &#34;What should I focus on next time?&#34;
+            </button>
+            <a href="../memory/TrainerMemory.html" class="text-left px-md py-sm rounded-lg bg-surface border border-outline hover:border-primary font-body text-body-sm text-primary">
+              &#34;Save this coaching preference to Trainer Memory →&#34;
+            </a>
+          </div>
+
+          <input type="text" placeholder="Ask about this measurement..." class="w-full px-lg py-sm rounded-full bg-surface border border-outline text-on-surface placeholder-muted font-body text-body-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </div>
+
+        <!-- Supported Metrics Reference -->
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Measured movement dimensions</span>
+          <div class="flex flex-wrap gap-xs pt-xs">
+            <span class="px-md py-xs rounded-full bg-surface border border-primary text-primary font-label text-label-sm">Repetition tempo</span>
+            <span class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-sm">Squat depth proxy</span>
+            <span class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-sm">Movement consistency</span>
+            <span class="px-md py-xs rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-sm">Knee joint angle</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      if (mobileBtn && sidebar) {
+        mobileBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      const verStates = {
+        improved: {
+          icon: 'check_circle',
+          iconClass: 'material-symbols-outlined text-headline-md text-success',
+          title: 'Target metric improved',
+          body: 'Your repetition durations became more consistent after the coaching instruction. This reflects an observed change in your movement following the cue.'
+        },
+        no_change: {
+          icon: 'remove_circle_outline',
+          iconClass: 'material-symbols-outlined text-headline-md text-on-surface-variant',
+          title: 'No meaningful change',
+          body: 'Repetition tempo before and after the coaching cue remained within the same variability range (1.1s vs 1.0s).'
+        },
+        worsened: {
+          icon: 'trending_down',
+          iconClass: 'material-symbols-outlined text-headline-md text-warning',
+          title: 'Target metric worsened',
+          body: 'Tempo variability widened slightly on the final three repetitions, likely reflecting increasing fatigue late in the set.'
+        },
+        insufficient: {
+          icon: 'help_outline',
+          iconClass: 'material-symbols-outlined text-headline-md text-warning',
+          title: 'Insufficient reliable data',
+          body: 'Only 1 valid repetition had high tracking confidence after the cue, so FORMOS cannot reach a reliable comparison conclusion.'
+        },
+        progress: {
+          icon: 'hourglass_top',
+          iconClass: 'material-symbols-outlined text-headline-md text-primary',
+          title: 'Verification in progress',
+          body: 'Waiting for 3 valid repetitions after the coaching cue to complete the before-and-after comparison.'
+        }
+      };
+
+      const verBtns = document.querySelectorAll('.ver-btn');
+      verBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const s = verStates[btn.getAttribute('data-ver')];
+          if (!s) return;
+          document.getElementById('ver-icon').textContent = s.icon;
+          document.getElementById('ver-icon').className = s.iconClass;
+          document.getElementById('ver-title').textContent = s.title;
+          document.getElementById('ver-body').textContent = s.body;
+          verBtns.forEach(function (b) {
+            b.className = 'ver-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm';
+          });
+          btn.className = 'ver-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm';
+        });
+      });
+
+      const replies = {
+        why: '"Your first three repetitions varied by 1.6 seconds, which usually means rushing the bottom of the squat. A steadier pace builds better control."',
+        next: '"Next session, we\'ll aim for that same 2.6-second rhythm right from Rep 1 of your opening set."'
+      };
+      document.querySelectorAll('.ver-q-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const r = replies[btn.getAttribute('data-q')];
+          if (r) document.getElementById('ver-orb-reply').textContent = r;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,4 +1,10 @@
+import {
+  captureStorageWriteToken,
+  isStorageWriteTokenCurrent,
+} from '../../services/userStorageScope';
 import type { z } from 'zod';
+import { getLatestAccessToken } from '../auth/authService';
+import { buildApiUrl } from '../../app/runtimeConfig';
 import {
   RecommendationAnalyticsResponseSchema,
   WorkoutRecommendationSchema,
@@ -28,6 +34,190 @@ export const TRAINING_PROFILE_ANALYZE_URL = '/api/training-profile/analyze';
 export const RECOMMENDATION_EVALUATE_URL = '/api/recommendations/evaluate';
 export const RECOMMENDATION_ANALYTICS_URL = '/api/recommendations/analytics';
 
+export type TrainingProfileErrorKind =
+  | 'network_error'
+  | 'backend_unavailable'
+  | 'validation_error'
+  | 'invalid_workout_record'
+  | 'unsupported_exercise_analysis'
+  | 'insufficient_history'
+  | 'server_error';
+
+export class TrainingProfileApiError extends Error {
+  readonly kind: TrainingProfileErrorKind;
+  readonly status: number | null;
+  readonly code: string | null;
+  readonly diagnosticDetails: string | null;
+
+  constructor(params: {
+    kind: TrainingProfileErrorKind;
+    message: string;
+    status?: number | null;
+    code?: string | null;
+    diagnosticDetails?: string | null;
+  }) {
+    super(params.message);
+    this.name = 'TrainingProfileApiError';
+    this.kind = params.kind;
+    this.status = params.status ?? null;
+    this.code = params.code ?? null;
+    this.diagnosticDetails = params.diagnosticDetails ?? null;
+  }
+}
+
+export interface ClassifiedApiError {
+  kind: TrainingProfileErrorKind;
+  title: string;
+  message: string;
+  diagnosticDetails: string | null;
+}
+
+export function classifyTrainingProfileError(
+  error: unknown,
+  surface: 'overview' | 'progress' | 'adaptive' = 'overview',
+): ClassifiedApiError {
+  if (error instanceof TrainingProfileApiError) {
+    const title =
+      error.kind === 'network_error' || error.kind === 'backend_unavailable'
+        ? surface === 'progress'
+          ? 'Backend training profile unavailable'
+          : surface === 'adaptive'
+            ? 'Recommendation service unreachable'
+            : 'Backend profile service unreachable'
+        : error.kind === 'unsupported_exercise_analysis'
+          ? 'Unsupported exercise analysis'
+          : error.kind === 'invalid_workout_record'
+            ? 'Invalid stored workout record'
+            : error.kind === 'validation_error'
+              ? 'Training profile request validation error'
+              : error.kind === 'insufficient_history'
+                ? 'Insufficient training history'
+                : 'Backend profile processing error';
+
+    return {
+      kind: error.kind,
+      title,
+      message: error.message,
+      diagnosticDetails: error.diagnosticDetails,
+    };
+  }
+
+  const raw =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : 'Unable to reach training profile service.';
+
+  const lower = raw.toLowerCase();
+  if (lower.includes('unsupported exercise') || lower.includes('invalid_exercise_id')) {
+    return {
+      kind: 'unsupported_exercise_analysis',
+      title: 'Unsupported exercise analysis',
+      message: 'One or more records reference an unsupported exercise ID for backend analysis.',
+      diagnosticDetails: raw,
+    };
+  }
+  if (lower.includes('sessions.') || lower.includes('invalid_request') || lower.includes('validation')) {
+    return {
+      kind: 'validation_error',
+      title: 'Training profile request validation error',
+      message: 'Stored workout payload failed backend schema validation.',
+      diagnosticDetails: raw,
+    };
+  }
+  if (lower.includes('http 5') || lower.includes('internal_error') || lower.includes('server error')) {
+    return {
+      kind: 'server_error',
+      title: 'Backend profile processing error',
+      message: 'The backend encountered a server-side error while analyzing sessions.',
+      diagnosticDetails: raw,
+    };
+  }
+
+  return {
+    kind: 'backend_unavailable',
+    title:
+      surface === 'progress'
+        ? 'Backend training profile unavailable'
+        : surface === 'adaptive'
+          ? 'Recommendation service unreachable'
+          : 'Backend profile service unreachable',
+    message: raw,
+    diagnosticDetails: null,
+  };
+}
+
+function classifyHttpFailure(
+  label: string,
+  status: number,
+  code: string | null,
+  rawMessage: string | null,
+): TrainingProfileApiError {
+  const details = [code ? `[${code}]` : null, rawMessage].filter(Boolean).join(' ') || `HTTP ${status}`;
+  const lower = `${code ?? ''} ${rawMessage ?? ''}`.toLowerCase();
+
+  if (status === 401 || status === 403) {
+    return new TrainingProfileApiError({
+      kind: 'validation_error',
+      status,
+      code: code ?? 'UNAUTHORIZED',
+      diagnosticDetails: details,
+      message:
+        rawMessage ??
+        'Your session token expired or failed authorization. Please sign in again.',
+    });
+  }
+
+  if (status === 502 || status === 503 || status === 504) {
+    return new TrainingProfileApiError({
+      kind: 'backend_unavailable',
+      status,
+      code,
+      diagnosticDetails: details,
+      message: `${label} backend service is temporarily unavailable (HTTP ${status}).`,
+    });
+  }
+
+  if (status >= 500) {
+    return new TrainingProfileApiError({
+      kind: 'server_error',
+      status,
+      code,
+      diagnosticDetails: details,
+      message: `${label} backend encountered a server error while processing your request.`,
+    });
+  }
+
+  if (code === 'INVALID_EXERCISE_ID' || lower.includes('exerciseid') || lower.includes('unsupported exercise')) {
+    return new TrainingProfileApiError({
+      kind: 'unsupported_exercise_analysis',
+      status,
+      code,
+      diagnosticDetails: details,
+      message: `One or more exercises are not supported by this ${label.toLowerCase()} analysis endpoint.`,
+    });
+  }
+
+  if (lower.includes('sessions.') || lower.includes('validreps') || lower.includes('timestampiso')) {
+    return new TrainingProfileApiError({
+      kind: 'invalid_workout_record',
+      status,
+      code,
+      diagnosticDetails: details,
+      message: 'One or more stored workout records did not pass validation.',
+    });
+  }
+
+  return new TrainingProfileApiError({
+    kind: 'validation_error',
+    status,
+    code,
+    diagnosticDetails: details,
+    message: `${label} request failed validation (HTTP ${status}).`,
+  });
+}
+
 async function postValidatedJson<TSchema extends z.ZodTypeAny>(params: {
   url: string;
   body: unknown;
@@ -37,38 +227,69 @@ async function postValidatedJson<TSchema extends z.ZodTypeAny>(params: {
   signal?: AbortSignal;
 }): Promise<z.infer<TSchema>> {
   const fetchFn = params.fetchImpl ?? fetch;
-  const response = await fetchFn(params.url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: params.signal,
-    body: JSON.stringify(params.body),
-  });
+  const accessToken = getLatestAccessToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
+  let response: Response;
+  try {
+    response = await fetchFn(params.url, {
+      method: 'POST',
+      headers,
+      signal: params.signal,
+      body: JSON.stringify(params.body),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw error;
+    }
+    const detail = error instanceof Error && error.message ? error.message : String(error);
+    throw new TrainingProfileApiError({
+      kind: 'network_error',
+      diagnosticDetails: detail,
+      message: `Unable to connect to the ${params.label.toLowerCase()} service (${detail}). Verify the backend server is reachable.`,
+    });
+  }
 
   let payload: unknown = null;
   try {
     payload = await response.json();
   } catch {
     if (!response.ok) {
-      throw new Error(`${params.label} API returned HTTP ${response.status}.`);
+      throw classifyHttpFailure(params.label, response.status, null, `HTTP ${response.status}`);
     }
-    throw new Error(`${params.label} API returned unreadable JSON.`);
+    throw new TrainingProfileApiError({
+      kind: 'server_error',
+      status: response.status,
+      diagnosticDetails: `Unreadable JSON response from HTTP ${response.status}`,
+      message: `${params.label} service returned an unreadable response.`,
+    });
   }
 
   if (!response.ok) {
     const errObj =
       payload && typeof payload === 'object' ? (payload as { message?: string; error?: string }) : {};
-    throw new Error(
-      errObj.message || errObj.error || `${params.label} API error (HTTP ${response.status}).`,
+    throw classifyHttpFailure(
+      params.label,
+      response.status,
+      errObj.error ?? null,
+      errObj.message ?? errObj.error ?? null,
     );
   }
 
   const parsed = params.responseSchema.safeParse(payload);
   if (!parsed.success) {
-    throw new Error(
-      `Invalid ${params.label} payload received: ${parsed.error.issues
+    throw new TrainingProfileApiError({
+      kind: 'validation_error',
+      status: response.status,
+      diagnosticDetails: parsed.error.issues
         .map((i) => `${i.path.join('.') || 'payload'}: ${i.message}`)
-        .join('; ')}`,
-    );
+        .join('; '),
+      message: `Invalid ${params.label.toLowerCase()} response shape received from backend.`,
+    });
   }
 
   return parsed.data;
@@ -104,7 +325,7 @@ export async function fetchTrainingProfile(
   const sessions = loadBoundedTrainingSummaries(storage, MAX_ANALYSIS_SESSIONS);
 
   return postValidatedJson({
-    url: TRAINING_PROFILE_ANALYZE_URL,
+    url: buildApiUrl(TRAINING_PROFILE_ANALYZE_URL),
     label: 'Training profile',
     responseSchema: TrainingProfileSchema,
     fetchImpl: options.fetchImpl,
@@ -134,7 +355,7 @@ export async function fetchWorkoutRecommendation(
   options: FetchWorkoutRecommendationOptions = {},
 ): Promise<WorkoutRecommendation> {
   return postValidatedJson({
-    url: RECOMMENDATION_EVALUATE_URL,
+    url: buildApiUrl(RECOMMENDATION_EVALUATE_URL),
     label: 'Recommendation',
     responseSchema: WorkoutRecommendationSchema,
     fetchImpl: options.fetchImpl,
@@ -170,7 +391,7 @@ export async function fetchRecommendationAnalytics(
   const sessions = loadBoundedTrainingSummaries(workoutStorage, MAX_ANALYSIS_SESSIONS);
 
   return postValidatedJson({
-    url: RECOMMENDATION_ANALYTICS_URL,
+    url: buildApiUrl(RECOMMENDATION_ANALYTICS_URL),
     label: 'Recommendation analytics',
     responseSchema: RecommendationAnalyticsResponseSchema,
     fetchImpl: options.fetchImpl,
@@ -240,6 +461,7 @@ export async function reconcileRecommendationWithStorage(
     }
   }
 
+  const scopeToken = captureStorageWriteToken();
   const evaluated = await fetchWorkoutRecommendation(
     options.profile,
     options.currentTargetReps,
@@ -249,6 +471,15 @@ export async function reconcileRecommendationWithStorage(
       signal: options.signal,
     },
   );
+
+  // Prevent an account switch or sign-out during an inflight request from writing into the new account's scope.
+  if (!options.recStorage && !isStorageWriteTokenCurrent(scopeToken)) {
+    return {
+      activeRecommendation: evaluated,
+      records: recStorage.loadRecords(),
+      suppressedDuplicate: false,
+    };
+  }
 
   // Even on explicit re-evaluation, never duplicate or revive an identical dismissed recommendation.
   const matchingDismissed = existingRecords.find(
@@ -313,12 +544,21 @@ export type UILifecycleResolutionResult =
 export function approveRecommendationInUI(params: {
   recommendation: StoredRecommendationRecord | WorkoutRecommendation;
   analyzedSessionCount: number;
+  workoutStatus?: string;
   recStorage?: RecommendationStorageAdapter;
   applyApprovedWorkoutTarget: (rec: WorkoutRecommendation) => boolean;
   nowIso?: string;
 }): UILifecycleResolutionResult {
-  const { recommendation, analyzedSessionCount, applyApprovedWorkoutTarget } = params;
+  const { recommendation, analyzedSessionCount, workoutStatus, applyApprovedWorkoutTarget } = params;
   const recStorage = params.recStorage ?? defaultRecommendationStorage;
+
+  if (workoutStatus === 'active') {
+    return {
+      ok: false,
+      error:
+        'WORKOUT_ACTIVE_TARGET_LOCKED: Cannot update workout target repetitions while a workout is active. Pause or end the current workout first.',
+    };
+  }
 
   if (recommendation.recommendationStatus !== 'pending_approval') {
     return {

@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { z } from 'zod';
-import { HealthResponseSchema, type ServerEnv } from './env.js';
+import { isSupportedExerciseId } from '../src/exercises/exerciseRegistry.js';
+import { getAllowedOrigins, HealthResponseSchema, resolveGeminiApiKeys, sanitizeServerErrorMessage, type ServerEnv } from './env.js';
+import { defaultExerciseDbService } from './exerciseDbService.js';
 import { computeRecommendationAnalytics } from './recommendationAnalytics.js';
 import { generateWorkoutRecommendation } from './recommendationEngine.js';
 import {
@@ -14,9 +16,22 @@ import {
   TrainingProfileAnalyzeRequestSchema,
 } from './trainingProfileTypes.js';
 
+import {
+  extractBearerToken,
+  isBackendAuthRequired,
+  isSupabaseServerAuthConfigured,
+  verifySupabaseAccessToken,
+  type AccessTokenVerifier,
+} from './supabaseAuth.js';
+
+export interface FormosHttpHandlerDeps {
+  verifyAccessToken?: AccessTokenVerifier;
+}
+
 export const TRAINING_PROFILE_ANALYZE_PATH = '/api/training-profile/analyze';
 export const RECOMMENDATION_EVALUATE_PATH = '/api/recommendations/evaluate';
 export const RECOMMENDATION_ANALYTICS_PATH = '/api/recommendations/analytics';
+export const EXERCISES_CATALOG_PATH = '/api/exercises';
 
 function sendJson(res: ServerResponse, statusCode: number, body: unknown, extraHeaders?: Record<string, string>): void {
   res.writeHead(statusCode, { 'Content-Type': 'application/json', ...extraHeaders });
@@ -124,10 +139,18 @@ export async function handleFormosHttpRequest(
   req: IncomingMessage,
   res: ServerResponse,
   env: ServerEnv,
+  deps: FormosHttpHandlerDeps = {},
 ): Promise<void> {
-  res.setHeader('Access-Control-Allow-Origin', env.CLIENT_ORIGIN);
+  const allowedOrigins = getAllowedOrigins(env);
+  const requestOrigin = req.headers.origin;
+  const matchedOrigin =
+    requestOrigin && allowedOrigins.includes(requestOrigin)
+      ? requestOrigin
+      : (env.CLIENT_ORIGIN || 'http://localhost:5173');
+  res.setHeader('Access-Control-Allow-Origin', matchedOrigin);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -136,18 +159,65 @@ export async function handleFormosHttpRequest(
   }
 
   try {
+    const authConfigured = isSupabaseServerAuthConfigured(env);
+    const authRequired = Boolean(deps.verifyAccessToken) || isBackendAuthRequired(env);
+
     if (req.method === 'GET' && req.url === '/api/health') {
       const payload = HealthResponseSchema.parse({
         status: 'ok',
         service: 'formos-server',
-        geminiConfigured: env.GEMINI_API_KEY.trim().length > 0,
+        geminiConfigured: resolveGeminiApiKeys(env).length > 0,
+        supabaseAuthConfigured: authConfigured,
+        backendAuthEnforced: authRequired,
         timestamp: new Date().toISOString(),
       });
       sendJson(res, 200, payload);
       return;
     }
 
-    if (req.method === 'POST' && req.url === TRAINING_PROFILE_ANALYZE_PATH) {
+    const requestUrl = new URL(req.url ?? '/', `http://${req.headers.host ?? 'localhost'}`);
+
+    const enforceProtectedRequestAuth = async (): Promise<boolean> => {
+      if (!authRequired) return true;
+      const token = extractBearerToken(req);
+      if (!token) {
+        sendJson(res, 401, {
+          error: 'UNAUTHORIZED',
+          message: 'Authentication required. Include a valid Bearer access token.',
+        });
+        return false;
+      }
+      const verifyFn = deps.verifyAccessToken ?? verifySupabaseAccessToken;
+      const verified = await verifyFn(token, env);
+      if (!verified.ok) {
+        sendJson(res, verified.status, {
+          error: verified.code,
+          message: verified.message,
+        });
+        return false;
+      }
+      return true;
+    };
+    if (req.method === 'GET' && requestUrl.pathname === EXERCISES_CATALOG_PATH) {
+      const exerciseIdParam = requestUrl.searchParams.get('exerciseId') ?? undefined;
+      if (exerciseIdParam && !isSupportedExerciseId(exerciseIdParam)) {
+        sendJson(res, 400, {
+          error: 'INVALID_EXERCISE_ID',
+          message: `Unsupported exerciseId "${exerciseIdParam}".`,
+        });
+        return;
+      }
+      const forceRefresh = requestUrl.searchParams.get('refresh') === '1';
+      const catalog = await defaultExerciseDbService.getCatalogue(env, {
+        exerciseId: exerciseIdParam,
+        forceRefresh,
+      });
+      sendJson(res, 200, catalog);
+      return;
+    }
+
+    if (req.method === 'POST' && requestUrl.pathname === TRAINING_PROFILE_ANALYZE_PATH) {
+      if (!(await enforceProtectedRequestAuth())) return;
       const data = await parseValidatedJsonRequest(req, res, TrainingProfileAnalyzeRequestSchema);
       if (!data) return;
 
@@ -161,7 +231,8 @@ export async function handleFormosHttpRequest(
       return;
     }
 
-    if (req.method === 'POST' && req.url === RECOMMENDATION_EVALUATE_PATH) {
+    if (req.method === 'POST' && requestUrl.pathname === RECOMMENDATION_EVALUATE_PATH) {
+      if (!(await enforceProtectedRequestAuth())) return;
       const data = await parseValidatedJsonRequest(req, res, RecommendationEvaluateRequestSchema);
       if (!data) return;
 
@@ -176,7 +247,8 @@ export async function handleFormosHttpRequest(
       return;
     }
 
-    if (req.method === 'POST' && req.url === RECOMMENDATION_ANALYTICS_PATH) {
+    if (req.method === 'POST' && requestUrl.pathname === RECOMMENDATION_ANALYTICS_PATH) {
+      if (!(await enforceProtectedRequestAuth())) return;
       const data = await parseValidatedJsonRequest(req, res, RecommendationAnalyticsRequestSchema);
       if (!data) return;
 
@@ -194,7 +266,9 @@ export async function handleFormosHttpRequest(
     sendJson(res, 404, { error: 'Not found' });
   } catch (error) {
     if (!res.headersSent) {
-      const message = error instanceof Error ? error.message : 'Unexpected internal server error.';
+      const message = sanitizeServerErrorMessage(
+        error instanceof Error ? error.message : 'Unexpected internal server error.',
+      );
       sendJson(res, 500, {
         error: 'INTERNAL_ERROR',
         message,

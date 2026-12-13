@@ -20,6 +20,18 @@ logs/
 npm-debug.log*
 coverage/
 
+# ML participant datasets, processed features, splits, trained artifacts & reports
+ml/datasets/raw/*
+!ml/datasets/raw/README.md
+ml/datasets/processed/*
+!ml/datasets/processed/README.md
+ml/datasets/splits/*
+!ml/datasets/splits/README.md
+ml/reports/*
+!ml/reports/README.md
+ml/models/*
+!ml/models/README.md
+
 # OS / Editor
 .DS_Store
 Thumbs.db

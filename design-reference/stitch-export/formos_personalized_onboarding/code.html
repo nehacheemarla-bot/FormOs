@@ -1,0 +1,561 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Personalized Onboarding</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes orbRingExpand {
+      0% { transform: scale(0.86); opacity: 0.7; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    .orb-core-pulse { animation: orbBreathe 3s ease-in-out infinite; }
+    .orb-ring-pulse { animation: orbRingExpand 2.4s cubic-bezier(0.2, 0, 0, 1) infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse,
+      .orb-ring-pulse {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Minimal Onboarding Top Bar (No App Nav) -->
+  <header class="border-b border-outline bg-surface">
+    <div class="max-w-5xl mx-auto px-xl lg:px-2xl h-4xl flex items-center justify-between gap-lg">
+      <div class="inline-flex items-center gap-sm">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-headline-sm text-on-surface tracking-tight">formos.</span>
+      </div>
+
+      <!-- Step Progress Indicator -->
+      <div class="flex items-center gap-md" aria-label="Onboarding progress">
+        <div class="flex items-center gap-xs" id="step-dots">
+          <span class="step-dot w-2xl h-xs rounded-full bg-primary transition-colors duration-state-change"></span>
+          <span class="step-dot w-xl h-xs rounded-full bg-outline transition-colors duration-state-change"></span>
+          <span class="step-dot w-xl h-xs rounded-full bg-outline transition-colors duration-state-change"></span>
+          <span class="step-dot w-xl h-xs rounded-full bg-outline transition-colors duration-state-change"></span>
+        </div>
+        <span id="step-counter" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">Step 1 of 4</span>
+      </div>
+
+      <button type="button" id="skip-btn" class="font-label text-label-md text-on-surface-variant hover:text-on-surface px-md py-sm rounded-md transition-colors duration-state-change">
+        <span data-design-text-token="label-md">Skip for now</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Consultation Workspace -->
+  <main class="flex-1 flex items-center py-3xl">
+    <div class="max-w-5xl w-full mx-auto px-xl lg:px-2xl grid grid-cols-1 lg:grid-cols-12 gap-3xl items-start">
+
+      <!-- Left Column: Conversational Trainer Orb & Live Consultation Prompt -->
+      <aside class="lg:col-span-4 bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col gap-xl">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Initial consultation</span>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-sm">
+            <span class="w-sm h-sm rounded-full bg-primary" aria-hidden="true"></span>
+            Listening
+          </span>
+        </div>
+
+        <!-- Compact FORMOS Intelligence Orb -->
+        <div class="flex items-center justify-center py-lg">
+          <div class="relative w-32 h-32 flex items-center justify-center">
+            <svg viewBox="0 0 140 140" class="w-full h-full" aria-hidden="true">
+              <circle cx="70" cy="70" r="56" stroke="#C7F950" stroke-opacity="0.28" stroke-width="1.5" fill="none" class="orb-ring-pulse" style="transform-box: fill-box; transform-origin: center;"></circle>
+              <circle cx="70" cy="70" r="38" fill="#263500" stroke="#C7F950" stroke-width="2" class="orb-core-pulse" style="transform-box: fill-box; transform-origin: center;"></circle>
+              <circle cx="70" cy="70" r="18" fill="#C7F950" class="orb-core-pulse" style="transform-box: fill-box; transform-origin: center;"></circle>
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <h2 id="trainer-prompt-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+            &#34;Tell me what we&#39;re building toward.&#34;
+          </h2>
+          <p id="trainer-prompt-body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            I&#39;ll use your primary goal and any movement notes to shape your first four weeks—no rigid templates.
+          </p>
+        </div>
+
+        <!-- Voice Input Shortcut -->
+        <button type="button" id="voice-reply-btn" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-full bg-surface border border-outline text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">mic</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Answer by voice</span>
+        </button>
+
+        <!-- Summary of Consultation So Far -->
+        <div class="pt-lg border-t border-outline-variant flex flex-col gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Trainer memory draft</span>
+          <ul class="flex flex-col gap-xs font-body text-body-sm text-on-surface-variant" id="memory-summary">
+            <li id="summary-goal">Goal: Functional strength</li>
+            <li id="summary-rhythm">Schedule: 3 days / week · 35 min</li>
+            <li id="summary-equipment">Equipment: Dumbbells &amp; mat</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Right Column: Step-Based Form Content -->
+      <section class="lg:col-span-8 flex flex-col gap-2xl">
+
+        <!-- STEP 1: Fitness Goals -->
+        <div id="step-1" class="step-panel flex flex-col gap-xl">
+          <div class="flex flex-col gap-sm">
+            <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance">
+              What are we training for first?
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Choose your main focus. You can shift priorities with your trainer anytime.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg" role="radiogroup" aria-label="Primary training goal">
+            <button type="button" data-goal="Functional strength" class="goal-card text-left bg-surface-container border border-primary rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change">
+              <div class="flex items-center justify-between w-full">
+                <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">fitness_center</span>
+                <span class="goal-check material-symbols-outlined text-primary text-title-md" aria-hidden="true">check_circle</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Build functional strength</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Progressive compound lifts and core stability with live form cues.
+              </p>
+            </button>
+
+            <button type="button" data-goal="Mobility &amp; posture" class="goal-card text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change">
+              <div class="flex items-center justify-between w-full">
+                <span class="material-symbols-outlined text-on-surface-variant text-title-lg" aria-hidden="true">accessibility_new</span>
+                <span class="goal-check material-symbols-outlined text-primary text-title-md hidden" aria-hidden="true">check_circle</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Improve mobility &amp; posture</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Unlock tight hips, shoulders, and thoracic range with guided tempo.
+              </p>
+            </button>
+
+            <button type="button" data-goal="Daily conditioning" class="goal-card text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change">
+              <div class="flex items-center justify-between w-full">
+                <span class="material-symbols-outlined text-on-surface-variant text-title-lg" aria-hidden="true">directions_run</span>
+                <span class="goal-check material-symbols-outlined text-primary text-title-md hidden" aria-hidden="true">check_circle</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Boost daily conditioning</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Athletic intervals and stamina sessions paced to your recovery.
+              </p>
+            </button>
+
+            <button type="button" data-goal="Return from injury" class="goal-card text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change">
+              <div class="flex items-center justify-between w-full">
+                <span class="material-symbols-outlined text-on-surface-variant text-title-lg" aria-hidden="true">healing</span>
+                <span class="goal-check material-symbols-outlined text-primary text-title-md hidden" aria-hidden="true">check_circle</span>
+              </div>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Rebuild safely</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+                Controlled, joint-friendly progressions with symmetry monitoring.
+              </p>
+            </button>
+          </div>
+
+          <!-- COMPONENT: input-field-text -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Anything your trainer should keep in mind?</span>
+            <input type="text" placeholder="e.g. Left knee feels stiff on deep squats, prefer morning sessions" class="w-full px-lg py-md rounded-md bg-surface-container-low border border-outline text-on-surface placeholder-muted font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Saved directly to My Trainer Memory—editable anytime.</span>
+          </label>
+        </div>
+
+        <!-- STEP 2: Experience & Weekly Rhythm -->
+        <div id="step-2" class="step-panel hidden flex flex-col gap-xl">
+          <div class="flex flex-col gap-sm">
+            <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance">
+              How does your week usually look?
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Set a realistic rhythm. Consistency beats an ambitious plan you have to skip.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-lg">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Training background</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+              <button type="button" class="rhythm-level px-lg py-lg rounded-xl bg-surface-container-low border border-outline text-left hover:bg-surface-container">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block mb-xs">Returning</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Easing back into structured movement</span>
+              </button>
+              <button type="button" class="rhythm-level px-lg py-lg rounded-xl bg-surface-container border border-primary text-left">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block mb-xs">Consistent</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Comfortable with foundational lifts</span>
+              </button>
+              <button type="button" class="rhythm-level px-lg py-lg rounded-xl bg-surface-container-low border border-outline text-left hover:bg-surface-container">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block mb-xs">Experienced</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ready for higher volume and tempo work</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-xl">
+            <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Sessions per week</span>
+              <div class="flex items-center gap-sm">
+                <button type="button" class="day-pill px-lg py-sm rounded-full bg-surface border border-outline font-metric text-title-md text-on-surface-variant tabular-nums">2</button>
+                <button type="button" class="day-pill px-lg py-sm rounded-full bg-primary text-on-primary font-metric text-title-md tabular-nums">3</button>
+                <button type="button" class="day-pill px-lg py-sm rounded-full bg-surface border border-outline font-metric text-title-md text-on-surface-variant tabular-nums">4</button>
+                <button type="button" class="day-pill px-lg py-sm rounded-full bg-surface border border-outline font-metric text-title-md text-on-surface-variant tabular-nums">5</button>
+              </div>
+            </div>
+
+            <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Preferred session length</span>
+              <div class="flex flex-wrap items-center gap-sm">
+                <button type="button" class="len-pill px-lg py-sm rounded-full bg-surface border border-outline font-label text-label-md text-on-surface-variant tabular-nums">20 min</button>
+                <button type="button" class="len-pill px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-md tabular-nums">35 min</button>
+                <button type="button" class="len-pill px-lg py-sm rounded-full bg-surface border border-outline font-label text-label-md text-on-surface-variant tabular-nums">50 min</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Space & Equipment -->
+        <div id="step-3" class="step-panel hidden flex flex-col gap-xl">
+          <div class="flex flex-col gap-sm">
+            <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance">
+              What do you have within arm&#39;s reach?
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Select everything available where you train. Your trainer adapts exercises automatically if you travel.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+            <button type="button" class="equip-card text-left bg-surface-container border border-primary rounded-xl p-xl flex items-center justify-between gap-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Bodyweight &amp; mat</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Minimal floor space, zero gear</p>
+              </div>
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            </button>
+
+            <button type="button" class="equip-card text-left bg-surface-container border border-primary rounded-xl p-xl flex items-center justify-between gap-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dumbbells or kettlebells</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Adjustable or fixed pairs</p>
+              </div>
+              <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">check_circle</span>
+            </button>
+
+            <button type="button" class="equip-card text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex items-center justify-between gap-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Resistance bands</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Loop or pull-up assistance bands</p>
+              </div>
+              <span class="material-symbols-outlined text-muted text-title-lg" aria-hidden="true">radio_button_unchecked</span>
+            </button>
+
+            <button type="button" class="equip-card text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex items-center justify-between gap-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Full rack &amp; barbell</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bench, plates, or gym access</p>
+              </div>
+              <span class="material-symbols-outlined text-muted text-title-lg" aria-hidden="true">radio_button_unchecked</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Voice & Camera Calibration -->
+        <div id="step-4" class="step-panel hidden flex flex-col gap-xl">
+          <div class="flex flex-col gap-sm">
+            <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance">
+              Let&#39;s check your frame and voice
+            </h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Step back about two meters so your shoulders, hips, and ankles fit cleanly in view. Video stays 100% on your device.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-xl items-stretch">
+            <div class="md:col-span-7 relative rounded-xl overflow-hidden bg-surface-container-low border border-outline">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyPy9og8sP7vDrYdHz7Da06PBP14nXzoDxB26YCpMuNkXr8VE3RXIoPjDC5cGa6VDJ6YLS03i_zCBQpiZnniFIC_pF-SaxLlDtgXtTogPPVLzu8GGGiYiLxeUxKT5O82v1-goEigho9NTiKGxxfKjzYrnC_i0E8gjObYTQ3GAVP4kznvQgA5owIhQW6Sl3SjDYtXsovR7Qp3C0x3t_lkw-LAhEERadlFRg7ok_otIU1UJbN6WQ" alt="Camera framing calibration preview" class="w-full h-full object-cover block">
+              <div class="absolute top-md left-md px-md py-xs rounded-full bg-surface border border-outline flex items-center gap-xs">
+                <span class="w-sm h-sm rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Full body in frame</span>
+              </div>
+              <div class="absolute bottom-md left-md right-md px-lg py-md rounded-lg bg-surface border border-outline flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Local pose engine ready</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums">30 fps</span>
+              </div>
+            </div>
+
+            <div class="md:col-span-5 bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col justify-between gap-lg">
+              <div class="flex flex-col gap-md">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Microphone</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Connected</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Camera privacy</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">On-device only</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Trainer voice</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Calm &amp; direct</span>
+                </div>
+              </div>
+
+              <div class="p-lg rounded-lg bg-surface border border-outline">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary block mb-xs">Try saying</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+                  &#34;Hey Formos, I&#39;m ready for my first session.&#34;
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step Navigation Footer -->
+        <div class="pt-xl border-t border-outline flex items-center justify-between gap-lg">
+          <button type="button" id="back-btn" class="invisible inline-flex items-center gap-sm px-xl py-md rounded-full bg-surface-container text-on-surface border border-outline hover:bg-surface-container-high font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button type="button" id="next-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-sm px-2xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-opacity duration-state-change ease-state-change">
+            <span id="next-btn-label" data-design-text-token="label-lg" class="font-label text-label-lg">Continue</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-outline py-lg">
+    <div class="max-w-5xl mx-auto px-xl lg:px-2xl flex items-center justify-between">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Your form. Your progress. Your trainer.</span>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Private &amp; local-first</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      let currentStep = 1;
+      const totalSteps = 4;
+
+      const prompts = {
+        1: {
+          title: '"Tell me what we\'re building toward."',
+          body: "I'll use your primary goal and any movement notes to shape your first four weeks—no rigid templates."
+        },
+        2: {
+          title: '"How much time can you realistically give?"',
+          body: "I'd rather design three focused 35-minute sessions you hit every week than a six-day plan that burns you out."
+        },
+        3: {
+          title: '"What gear do we have to work with?"',
+          body: "Whether it's just a mat or a full rack, I'll match movements to your space and swap anything on demand."
+        },
+        4: {
+          title: '"Step into frame so I can see your posture."',
+          body: "Everything stays on your device—I only read joint angles and tempo so I can cue your form in real time."
+        }
+      };
+
+      const panels = document.querySelectorAll('.step-panel');
+      const dots = document.querySelectorAll('.step-dot');
+      const counter = document.getElementById('step-counter');
+      const backBtn = document.getElementById('back-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const nextLabel = document.getElementById('next-btn-label');
+      const promptTitle = document.getElementById('trainer-prompt-title');
+      const promptBody = document.getElementById('trainer-prompt-body');
+
+      function renderStep() {
+        panels.forEach(function (panel, idx) {
+          panel.classList.toggle('hidden', idx + 1 !== currentStep);
+        });
+        dots.forEach(function (dot, idx) {
+          if (idx + 1 === currentStep) {
+            dot.className = 'step-dot w-2xl h-xs rounded-full bg-primary transition-colors duration-state-change';
+          } else if (idx + 1 < currentStep) {
+            dot.className = 'step-dot w-xl h-xs rounded-full bg-success transition-colors duration-state-change';
+          } else {
+            dot.className = 'step-dot w-xl h-xs rounded-full bg-outline transition-colors duration-state-change';
+          }
+        });
+        counter.textContent = 'Step ' + currentStep + ' of ' + totalSteps;
+        backBtn.classList.toggle('invisible', currentStep === 1);
+        nextLabel.textContent = currentStep === totalSteps ? 'Enter workspace' : 'Continue';
+        promptTitle.textContent = prompts[currentStep].title;
+        promptBody.textContent = prompts[currentStep].body;
+      }
+
+      nextBtn.addEventListener('click', function () {
+        if (currentStep < totalSteps) {
+          currentStep += 1;
+          renderStep();
+        }
+      });
+
+      backBtn.addEventListener('click', function () {
+        if (currentStep > 1) {
+          currentStep -= 1;
+          renderStep();
+        }
+      });
+
+      // Goal selection cards
+      const goalCards = document.querySelectorAll('.goal-card');
+      const summaryGoal = document.getElementById('summary-goal');
+      goalCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          goalCards.forEach(function (c) {
+            c.className = 'goal-card text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change';
+            c.querySelector('.goal-check').classList.add('hidden');
+          });
+          card.className = 'goal-card text-left bg-surface-container border border-primary rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change';
+          card.querySelector('.goal-check').classList.remove('hidden');
+          summaryGoal.textContent = 'Goal: ' + card.getAttribute('data-goal');
+        });
+      });
+
+      // Equipment toggle cards
+      const equipCards = document.querySelectorAll('.equip-card');
+      equipCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          const icon = card.querySelector('.material-symbols-outlined');
+          const active = icon.textContent.trim() === 'check_circle';
+          if (active) {
+            card.className = 'equip-card text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex items-center justify-between gap-md';
+            icon.textContent = 'radio_button_unchecked';
+            icon.classList.remove('text-primary');
+            icon.classList.add('text-muted');
+          } else {
+            card.className = 'equip-card text-left bg-surface-container border border-primary rounded-xl p-xl flex items-center justify-between gap-md';
+            icon.textContent = 'check_circle';
+            icon.classList.remove('text-muted');
+            icon.classList.add('text-primary');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

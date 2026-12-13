@@ -5,16 +5,31 @@ import {
   CheckCircle2,
   Clock,
   Dumbbell,
+  FastForward,
   Flag,
+  Pause,
+  Play,
+  Plus,
   RotateCcw,
+  Timer,
+  XCircle,
 } from 'lucide-react';
 import { computeSquatSessionSummary } from '../../engines/squatAnalysis';
 import type { FormIssueCode, SquatEngineState } from '../../engines/squatTypes';
-import {
-  defaultWorkoutStorage,
-  persistCompletedSquatSession,
-} from '../../services/workoutStorage';
+import { DEFAULT_REST_SECONDS } from '../../engines/workoutLifecycle';
+import { resolveEffectiveRestSeconds } from '../../engines/trainerMemoryEngine';
+import { defaultRecommendationStorage } from '../../services/recommendationStorage';
 import { computeActiveSessionDurationMs } from '../agent/workoutContext';
+import {
+  runManualCancelWorkout,
+  runManualEndWorkout,
+  runManualExtendRest,
+  runManualPauseWorkout,
+  runManualResumeWorkout,
+  runManualSkipRest,
+  runManualStartRest,
+  runManualStartWorkout,
+} from '../agent/workoutLifecycleActions';
 import { useAppStore } from '../../stores/appStore';
 
 const STATE_BADGE_STYLES: Record<SquatEngineState, string> = {
@@ -41,6 +56,8 @@ function formatAngle(value: number | null): string {
 export function SquatLabPanel() {
   const {
     cameraStatus,
+    poseTelemetry,
+    trackingConfidence,
     workout,
     squatSnapshot,
     squatSessionStartedAtMs,
@@ -48,61 +65,50 @@ export function SquatLabPanel() {
     pausedAtMs,
     pausedAccumulatedMs,
     pauseReason,
+    restReason,
     currentSessionNotes,
     lastSavedSessionId,
+    lastCompletionOutcome,
+    coachingLatestEvent,
+    recommendationRevision,
+    trainerMemoryRecords,
     workoutSessionId,
-    endSquatSession,
     resetSquatSession,
-    markSessionSaved,
-    addDiagnostic,
   } = useAppStore();
 
   const [nowTickMs, setNowTickMs] = useState(() => Date.now());
-  const [persistError, setPersistError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  function handleEndAndSummarize() {
-    const nowMs = Date.now();
-    endSquatSession(nowMs);
-    const updated = useAppStore.getState();
-    const activeDurationMs = computeActiveSessionDurationMs(updated, nowMs) ?? 0;
+  const latestStoredRec = (() => {
+    void recommendationRevision;
+    return defaultRecommendationStorage.loadRecords()[0] ?? null;
+  })();
 
-    const result = persistCompletedSquatSession(
-      defaultWorkoutStorage,
-      {
-        sessionId: updated.workoutSessionId,
-        squatSnapshot: updated.squatSnapshot,
-        activeDurationMs,
-        notes: updated.currentSessionNotes,
-        lastSavedSessionId: updated.lastSavedSessionId,
-        nowMs,
-      },
-      (savedId) => markSessionSaved(savedId),
-    );
+  const effectiveRest = resolveEffectiveRestSeconds({
+    records: trainerMemoryRecords,
+    defaultSeconds: DEFAULT_REST_SECONDS,
+  });
 
-    if (!result.ok) {
-      setPersistError(result.message);
-      addDiagnostic({
-        subsystem: 'storage',
-        level: 'error',
-        message: result.message,
-      });
+  function runAction(fn: () => { ok: boolean; message: string }) {
+    const res = fn();
+    if (!res.ok) {
+      setActionError(res.message);
     } else {
-      setPersistError(null);
-      if (!result.alreadySaved) {
-        addDiagnostic({
-          subsystem: 'storage',
-          level: 'info',
-          message: `Completed session ${result.session.id} saved (${result.summary.validRepetitions} valid reps).`,
-        });
-      }
+      setActionError(null);
     }
   }
 
+  function handleEndAndSummarize() {
+    runAction(() => runManualEndWorkout());
+  }
+
+  // Rest timer countdown interval is owned globally by AppRuntimeProvider across routes.
   useEffect(() => {
     if (
       squatSessionStartedAtMs === null ||
       squatSessionEndedAtMs !== null ||
-      workout.status === 'paused'
+      workout.status === 'paused' ||
+      workout.status === 'resting'
     ) {
       return;
     }
@@ -117,7 +123,25 @@ export function SquatLabPanel() {
     ) ?? 0;
 
   const summary = computeSquatSessionSummary(squatSnapshot, sessionDurationMs);
-  const isEnded = squatSessionEndedAtMs !== null || workout.status === 'completed';
+  const isEnded =
+    squatSessionEndedAtMs !== null ||
+    workout.status === 'completed' ||
+    workout.status === 'cancelled';
+  const canStartManually =
+    (workout.status === 'idle' || workout.status === 'ready') && cameraStatus === 'active';
+  const canPause = workout.status === 'active' || workout.status === 'resting';
+  const canResume = workout.status === 'paused' || workout.status === 'resting';
+  const canRest = workout.status === 'active' || workout.status === 'paused';
+  const isResting = workout.status === 'resting';
+  const canEnd =
+    !isEnded &&
+    squatSessionStartedAtMs !== null &&
+    (workout.status === 'active' || workout.status === 'paused' || workout.status === 'resting');
+  const canCancel =
+    workout.status === 'ready' ||
+    workout.status === 'active' ||
+    workout.status === 'paused' ||
+    workout.status === 'resting';
 
   return (
     <section className="rounded-lg border border-slate-800 bg-slate-900/70 p-5">
@@ -125,11 +149,11 @@ export function SquatLabPanel() {
         <div>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-200">
             <Dumbbell className="h-4 w-4 text-emerald-400" />
-            Squat Intelligence Engine
+            Squat Intelligence Engine & Unified Workout Controls
           </h2>
           <p className="mt-0.5 text-xs text-slate-400">
-            Deterministic joint geometry, state transitions, tempo, and explainable form cues
-            {squatSnapshot.landmarkSpace ? ` (${squatSnapshot.landmarkSpace})` : ''}.
+            Deterministic joint geometry, unified workout lifecycle, rest timer, and explainable form
+            cues{squatSnapshot.landmarkSpace ? ` (${squatSnapshot.landmarkSpace})` : ''}.
           </p>
         </div>
 
@@ -137,37 +161,177 @@ export function SquatLabPanel() {
           <span className="inline-flex items-center rounded border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-mono text-xs text-slate-300">
             workout: {workout.status}
             {workout.status === 'paused' && pauseReason ? ` (${pauseReason})` : ''}
+            {workout.status === 'resting' && restReason ? ` (${restReason})` : ''}
           </span>
           <span
             className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-xs ${STATE_BADGE_STYLES[squatSnapshot.state]}`}
           >
             state: {squatSnapshot.state}
-            {squatSnapshot.trackingPaused ? ' (paused)' : ''}
+            {squatSnapshot.trackingPaused || workout.status === 'paused' || workout.status === 'resting'
+              ? ' (paused)'
+              : ''}
           </span>
-
-          <button
-            type="button"
-            onClick={handleEndAndSummarize}
-            disabled={isEnded || squatSessionStartedAtMs === null}
-            className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-600/20 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Flag className="h-3.5 w-3.5" />
-            {isEnded ? 'Session Ended' : 'End & Summarize'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setPersistError(null);
-              resetSquatSession(Date.now());
-            }}
-            className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            {isEnded ? 'New Session' : 'Reset Session'}
-          </button>
         </div>
       </div>
+
+      {/* Unified Lifecycle Action Bar */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
+        <button
+          type="button"
+          onClick={() => runAction(() => runManualStartWorkout())}
+          disabled={!canStartManually}
+          className="inline-flex items-center gap-1.5 rounded border border-sky-500/40 bg-sky-600/20 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-600/30 disabled:cursor-not-allowed disabled:opacity-40"
+          title={cameraStatus !== 'active' ? 'Start Camera first to prepare workout' : 'Start workout'}
+        >
+          <Play className="h-3.5 w-3.5" />
+          Start Workout
+        </button>
+
+        <button
+          type="button"
+          onClick={() => runAction(() => runManualPauseWorkout('manual_pause'))}
+          disabled={!canPause}
+          className="inline-flex items-center gap-1.5 rounded border border-amber-500/40 bg-amber-600/20 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-600/30 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Pause className="h-3.5 w-3.5" />
+          Pause
+        </button>
+
+        <button
+          type="button"
+          onClick={() => runAction(() => runManualResumeWorkout())}
+          disabled={!canResume}
+          className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-600/20 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Play className="h-3.5 w-3.5" />
+          Resume
+        </button>
+
+        <button
+          type="button"
+          onClick={() => runAction(() => runManualStartRest())}
+          disabled={!canRest}
+          className="inline-flex items-center gap-1.5 rounded border border-indigo-500/40 bg-indigo-600/20 px-3 py-1.5 text-xs font-medium text-indigo-200 hover:bg-indigo-600/30 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Timer className="h-3.5 w-3.5" />
+          Rest {effectiveRest.seconds}s
+          {effectiveRest.source === 'confirmed_preference' ? ' (pref)' : ''}
+        </button>
+
+        {isResting && (
+          <>
+            <button
+              type="button"
+              onClick={() => runAction(() => runManualExtendRest(30))}
+              className="inline-flex items-center gap-1 rounded border border-indigo-500/40 bg-indigo-600/20 px-2.5 py-1.5 text-xs font-medium text-indigo-200 hover:bg-indigo-600/30"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              +30s Rest
+            </button>
+            <button
+              type="button"
+              onClick={() => runAction(() => runManualSkipRest())}
+              className="inline-flex items-center gap-1 rounded border border-sky-500/40 bg-sky-600/20 px-2.5 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-600/30"
+            >
+              <FastForward className="h-3.5 w-3.5" />
+              Skip Rest
+            </button>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={handleEndAndSummarize}
+          disabled={!canEnd}
+          className="inline-flex items-center gap-1.5 rounded border border-emerald-500/40 bg-emerald-600/20 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Flag className="h-3.5 w-3.5" />
+          {workout.status === 'completed' ? 'Session Ended' : 'End & Summarize'}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => runAction(() => runManualCancelWorkout('manual_cancel'))}
+          disabled={!canCancel}
+          className="inline-flex items-center gap-1.5 rounded border border-rose-500/40 bg-rose-600/20 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-600/30 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <XCircle className="h-3.5 w-3.5" />
+          Cancel Workout
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActionError(null);
+            resetSquatSession(Date.now());
+          }}
+          className="inline-flex items-center gap-1.5 rounded border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          {isEnded ? 'New Session' : 'Reset Session'}
+        </button>
+      </div>
+
+      {/* Authoritative Lifecycle Telemetry Strip */}
+      <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-3 lg:grid-cols-6">
+        <div className="rounded border border-slate-800/80 bg-slate-950/60 p-2">
+          <dt className="text-[11px] text-slate-400">Exercise & Set</dt>
+          <dd className="mt-0.5 font-mono text-slate-200">
+            Squat • Set #{workout.currentSet}
+          </dd>
+        </div>
+        <div className="rounded border border-slate-800/80 bg-slate-950/60 p-2">
+          <dt className="text-[11px] text-slate-400">Target Progress</dt>
+          <dd className="mt-0.5 font-mono text-slate-200">
+            {squatSnapshot.validReps} / {workout.targetReps} reps
+          </dd>
+        </div>
+        <div className="rounded border border-slate-800/80 bg-slate-950/60 p-2">
+          <dt className="text-[11px] text-slate-400">Tracking & Confidence</dt>
+          <dd className="mt-0.5 font-mono text-slate-200">
+            {cameraStatus !== 'active' ? 'camera_off' : poseTelemetry.trackingStatus} (
+            {trackingConfidence !== null ? trackingConfidence.toFixed(2) : '—'})
+          </dd>
+        </div>
+        <div className="rounded border border-slate-800/80 bg-slate-950/60 p-2">
+          <dt className="text-[11px] text-slate-400">Rest Timer</dt>
+          <dd className="mt-0.5 font-mono text-indigo-300">
+            {isResting ? `${workout.restRemainingSeconds}s remaining` : 'Inactive'}
+          </dd>
+        </div>
+        <div className="rounded border border-slate-800/80 bg-slate-950/60 p-2">
+          <dt className="text-[11px] text-slate-400">Recommendation</dt>
+          <dd className="mt-0.5 font-mono text-slate-200">
+            {latestStoredRec
+              ? `${latestStoredRec.recommendationStatus} (${latestStoredRec.suggestedRepTarget})`
+              : 'None'}
+          </dd>
+        </div>
+        <div className="rounded border border-slate-800/80 bg-slate-950/60 p-2">
+          <dt className="text-[11px] text-slate-400">Latest Coach</dt>
+          <dd className="mt-0.5 truncate font-mono text-slate-200" title={coachingLatestEvent?.message}>
+            {coachingLatestEvent ? coachingLatestEvent.type : 'None'}
+          </dd>
+        </div>
+      </dl>
+
+      {actionError && (
+        <div className="mt-3 rounded border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">
+          {actionError}
+        </div>
+      )}
+
+      {lastCompletionOutcome && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-emerald-500/30 bg-emerald-950/20 px-3 py-2 text-xs text-emerald-200">
+          <span>
+            Session result: <strong className="font-mono uppercase">{lastCompletionOutcome.status}</strong>{' '}
+            ({lastCompletionOutcome.validReps} / {lastCompletionOutcome.targetReps} valid reps)
+          </span>
+          <span className="font-mono text-[11px]">
+            {lastCompletionOutcome.persisted ? 'Persisted to storage' : 'Persistence failed'}
+          </span>
+        </div>
+      )}
 
       {/* Primary KPI row */}
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -178,7 +342,7 @@ export function SquatLabPanel() {
               {squatSnapshot.validReps}
             </span>
             <span className="font-mono text-xs text-slate-400">
-              / {squatSnapshot.incompleteReps} incomplete
+              / {workout.targetReps} target ({squatSnapshot.incompleteReps} incomplete)
             </span>
           </div>
         </div>
@@ -308,9 +472,9 @@ export function SquatLabPanel() {
           </span>
         </div>
 
-        {persistError && (
+        {actionError && (
           <div className="mt-3 rounded border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-xs text-rose-200">
-            {persistError}
+            {actionError}
           </div>
         )}
 

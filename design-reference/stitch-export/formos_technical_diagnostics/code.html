@@ -1,0 +1,416 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Technical Diagnostics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Compact Developer Header (Separate from Consumer App Shell) -->
+  <header class="border-b border-outline bg-surface-container-low px-xl lg:px-2xl h-4xl flex items-center justify-between gap-lg shrink-0">
+    <div class="flex items-center gap-lg">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+      </a>
+      <span class="text-outline">|</span>
+      <span class="font-label text-label-md text-primary">Technical Diagnostics</span>
+      <span class="hidden md:inline-flex px-md py-xs rounded-full bg-surface border border-outline text-muted font-label text-label-sm">
+        Illustrative prototype telemetry
+      </span>
+    </div>
+
+    <div class="flex items-center gap-md">
+      <button type="button" id="run-all-tests-btn" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-sm">
+        Run validation suite
+      </button>
+      <a href="../settings/SettingsPrivacy.html" class="px-lg py-sm rounded-full bg-surface border border-outline text-on-surface hover:border-primary font-label text-label-sm">
+        Return to Application
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Technical Diagnostics Grid -->
+  <main class="flex-1 max-w-screen-2xl w-full mx-auto px-xl lg:px-2xl py-2xl flex flex-col gap-2xl">
+
+    <!-- 1. System Health Overview (10 Modules) -->
+    <section aria-label="System health overview" class="flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <h1 class="font-headline text-headline-sm text-on-surface">System health overview (10 modules)</h1>
+        <span class="font-label text-label-sm text-muted tabular-nums">Last check: 18:45:12 UTC</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-md">
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Camera Service</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Pose Estimation</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Exercise Engine</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Gemini AI Service</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Voice Input</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Audio Output</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Workout State</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Verification Engine</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Persistent Storage</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline flex items-center justify-between gap-sm">
+          <span class="font-body text-body-sm text-on-surface">Trainer Memory</span>
+          <span class="font-label text-label-sm text-success">Operational</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Computer Vision Diagnostics + Deterministic Exercise State Machine -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <!-- Left 6 cols: Live CV Preview & Toggles -->
+      <div class="lg:col-span-6 bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <h2 class="font-title text-title-lg text-on-surface">Computer vision (MediaPipe)</h2>
+          <div class="flex flex-wrap gap-xs">
+            <button type="button" id="toggle-skel-btn" class="px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm">Skeleton</button>
+            <button type="button" class="px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm">Joint angles</button>
+            <button type="button" class="px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">Phase</button>
+          </div>
+        </div>
+
+        <div class="relative rounded-lg overflow-hidden bg-surface border border-outline">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyPy9og8sP7vDrYdHz7Da06PBP14nXzoDxB26YCpMuNkXr8VE3RXIoPjDC5cGa6VDJ6YLS03i_zCBQpiZnniFIC_pF-SaxLlDtgXtTogPPVLzu8GGGiYiLxeUxKT5O82v1-goEigho9NTiKGxxfKjzYrnC_i0E8gjObYTQ3GAVP4kznvQgA5owIhQW6Sl3SjDYtXsovR7Qp3C0x3t_lkw-LAhEERadlFRg7ok_otIU1UJbN6WQ" alt="CV diagnostics feed" class="w-full h-auto object-cover block">
+          <svg id="diag-skel-svg" viewBox="0 0 640 480" fill="none" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+            <path d="M312 118 L294 176 L262 248 L278 332 L268 412" stroke="#C7F950" stroke-width="2"></path>
+            <path d="M262 248 L338 254 L362 334 L374 410" stroke="#C7F950" stroke-width="2"></path>
+            <circle cx="278" cy="332" r="5" fill="#56D69A"></circle>
+            <text x="292" y="328" fill="#56D69A" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">94°</text>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-sm font-body text-body-sm">
+          <div class="p-sm rounded-md bg-surface border border-outline">
+            <span class="text-muted block">Resolution</span>
+            <span class="font-metric text-on-surface tabular-nums">1280×720</span>
+          </div>
+          <div class="p-sm rounded-md bg-surface border border-outline">
+            <span class="text-muted block">Inference</span>
+            <span class="font-metric text-on-surface tabular-nums">28 Hz / 30 fps</span>
+          </div>
+          <div class="p-sm rounded-md bg-surface border border-outline">
+            <span class="text-muted block">Landmarks</span>
+            <span class="font-metric text-primary tabular-nums">33 · 96%</span>
+          </div>
+          <div class="p-sm rounded-md bg-surface border border-outline">
+            <span class="text-muted block">Valid / Discarded</span>
+            <span class="font-metric text-success tabular-nums">8 / 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 6 cols: Deterministic Squat State Machine + Gemini Voice Pipeline -->
+      <div class="lg:col-span-6 flex flex-col gap-xl">
+        <!-- Deterministic State Machine -->
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface">Deterministic squat state machine</h2>
+            <span class="font-label text-label-sm text-primary">Engine-counted (Not AI)</span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-xs text-center font-label text-label-sm">
+            <div class="p-sm rounded-md bg-surface border border-outline text-muted">Standing</div>
+            <div class="p-sm rounded-md bg-surface border border-outline text-muted">Descending</div>
+            <div class="p-sm rounded-md bg-primary-container border border-primary text-primary">Bottom</div>
+            <div class="p-sm rounded-md bg-surface border border-outline text-muted">Ascending</div>
+            <div class="p-sm rounded-md bg-surface border border-outline text-muted">Standing</div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-sm font-body text-body-sm">
+            <div class="p-sm rounded-md bg-surface border border-outline">
+              <span class="text-muted block">Knee angle</span>
+              <span class="font-metric text-on-surface tabular-nums">94° (prev 102°)</span>
+            </div>
+            <div class="p-sm rounded-md bg-surface border border-outline">
+              <span class="text-muted block">Thresholds</span>
+              <span class="font-metric text-on-surface tabular-nums">&lt;100° / &gt;160°</span>
+            </div>
+            <div class="p-sm rounded-md bg-surface border border-outline">
+              <span class="text-muted block">Last rep duration</span>
+              <span class="font-metric text-primary tabular-nums">2.60s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gemini Conversational Pipeline & Function Calling -->
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg text-on-surface">Gemini conversational pipeline</h2>
+            <span class="font-label text-label-sm text-success tabular-nums">310ms latency</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-xs font-label text-label-sm">
+            <span class="px-sm py-xs rounded-md bg-surface border border-outline text-on-surface-variant">Mic input</span>
+            <span class="text-muted">→</span>
+            <span class="px-sm py-xs rounded-md bg-surface border border-outline text-on-surface-variant">Gemini AI</span>
+            <span class="text-muted">→</span>
+            <span class="px-sm py-xs rounded-md bg-primary-container border border-primary text-primary">Validated function</span>
+            <span class="text-muted">→</span>
+            <span class="px-sm py-xs rounded-md bg-surface border border-outline text-on-surface-variant">State update</span>
+          </div>
+
+          <div class="p-md rounded-lg bg-surface border border-outline font-body text-body-sm flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-primary font-semibold">extend_rest(seconds: 30)</span>
+              <span class="text-success">Executed · 18:44:58</span>
+            </div>
+            <span class="text-on-surface-variant">Command: &#34;Give me another 30 seconds of rest.&#34; · Rest: 15s → 45s</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Coaching Verification Math + Storage & Architecture -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+      <!-- Coaching Verification Diagnostics -->
+      <div class="lg:col-span-6 bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-on-surface">Coaching verification math</h2>
+          <span class="font-label text-label-sm text-success">Outcome: Improved</span>
+        </div>
+        <div class="grid grid-cols-2 gap-md font-body text-body-sm">
+          <div class="p-md rounded-lg bg-surface border border-outline">
+            <span class="text-muted block mb-xs">Before coaching (n=3)</span>
+            <span class="font-metric text-on-surface tabular-nums block">1.8s, 3.4s, 2.2s</span>
+            <span class="text-on-surface-variant">Mean: 2.47s · Pop. SD: 0.68s</span>
+          </div>
+          <div class="p-md rounded-lg bg-surface border border-primary">
+            <span class="text-primary block mb-xs">After coaching (n=3)</span>
+            <span class="font-metric text-primary tabular-nums block">2.5s, 2.7s, 2.6s</span>
+            <span class="text-on-surface-variant">Mean: 2.60s · Pop. SD: 0.08s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persistent Storage & Architecture -->
+      <div class="lg:col-span-6 bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-on-surface">Storage &amp; memory retrieval</h2>
+          <span class="font-label text-label-sm text-success">Connected</span>
+        </div>
+        <div class="grid grid-cols-3 gap-sm font-body text-body-sm">
+          <div class="p-sm rounded-md bg-surface border border-outline">
+            <span class="text-muted block">Sessions</span>
+            <span class="font-metric text-on-surface tabular-nums">12</span>
+          </div>
+          <div class="p-sm rounded-md bg-surface border border-outline">
+            <span class="text-muted block">Preferences</span>
+            <span class="font-metric text-on-surface tabular-nums">6 confirmed</span>
+          </div>
+          <div class="p-sm rounded-md bg-surface border border-outline">
+            <span class="text-muted block">Pending</span>
+            <span class="font-metric text-primary tabular-nums">1 suggestion</span>
+          </div>
+        </div>
+        <div class="p-md rounded-lg bg-surface border border-outline font-body text-body-sm text-on-surface-variant">
+          Retrieved: <strong class="text-on-surface">60s rest duration</strong> (User-confirmed) → Applied to next workout proposal.
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Developer Event Logs + Diagnostic Test Suite -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <!-- Event Logs -->
+      <div class="lg:col-span-7 bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-on-surface">Developer event log</h2>
+          <span class="font-label text-label-sm text-muted">Credentials redacted</span>
+        </div>
+        <div class="flex flex-col gap-xs font-body text-body-sm">
+          <div class="p-sm rounded-md bg-surface border border-outline flex items-center justify-between gap-sm">
+            <span><strong class="text-success">[SUCCESS]</strong> ExerciseEngine · Valid repetition #8 completed (2.60s)</span>
+            <span class="text-muted tabular-nums">18:45:10</span>
+          </div>
+          <div class="p-sm rounded-md bg-surface border border-outline flex items-center justify-between gap-sm">
+            <span><strong class="text-primary">[INFO]</strong> VerificationEngine · Pop. SD reduced 0.68s → 0.08s</span>
+            <span class="text-muted tabular-nums">18:45:02</span>
+          </div>
+          <div class="p-sm rounded-md bg-surface border border-outline flex items-center justify-between gap-sm">
+            <span><strong class="text-success">[SUCCESS]</strong> ActionController · Executed extend_rest(30)</span>
+            <span class="text-muted tabular-nums">18:44:58</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnostic Test Suite -->
+      <div class="lg:col-span-5 bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-title-lg text-on-surface">Diagnostic test suite</h2>
+          <span id="test-summary" class="font-label text-label-sm text-muted">Ready to run</span>
+        </div>
+        <div class="grid grid-cols-2 gap-xs font-body text-body-sm" id="test-grid">
+          <div class="test-item p-sm rounded-md bg-surface border border-outline flex items-center justify-between"><span>Camera init</span><span class="test-st text-muted">Not tested</span></div>
+          <div class="test-item p-sm rounded-md bg-surface border border-outline flex items-center justify-between"><span>Pose landmarks</span><span class="test-st text-muted">Not tested</span></div>
+          <div class="test-item p-sm rounded-md bg-surface border border-outline flex items-center justify-between"><span>Squat tracking</span><span class="test-st text-muted">Not tested</span></div>
+          <div class="test-item p-sm rounded-md bg-surface border border-outline flex items-center justify-between"><span>AI connectivity</span><span class="test-st text-muted">Not tested</span></div>
+          <div class="test-item p-sm rounded-md bg-surface border border-outline flex items-center justify-between"><span>Verification calc</span><span class="test-st text-muted">Not tested</span></div>
+          <div class="test-item p-sm rounded-md bg-surface border border-outline flex items-center justify-between"><span>Persistence</span><span class="test-st text-muted">Not tested</span></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      const skelBtn = document.getElementById('toggle-skel-btn');
+      const skelSvg = document.getElementById('diag-skel-svg');
+      skelBtn.addEventListener('click', function () {
+        skelSvg.classList.toggle('hidden');
+      });
+
+      document.getElementById('run-all-tests-btn').addEventListener('click', function () {
+        const statuses = document.querySelectorAll('.test-st');
+        statuses.forEach(function (el) {
+          el.textContent = 'Passed';
+          el.className = 'test-st text-success font-semibold';
+        });
+        document.getElementById('test-summary').textContent = '6 / 6 passed';
+        document.getElementById('test-summary').className = 'font-label text-label-sm text-success';
+      });
+    })();
+  </script>
+
+
+</body></html>

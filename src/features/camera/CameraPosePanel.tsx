@@ -1,208 +1,59 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
+  AlertTriangle,
   Camera,
   CameraOff,
   FlipHorizontal2,
   Gauge,
   RefreshCw,
   UserCheck,
-  AlertTriangle,
 } from 'lucide-react';
+import { useCameraRuntime } from '../../app/AppRuntimeProvider';
 import { useAppStore } from '../../stores/appStore';
-import { CoachingDecisionEngine } from '../../engines/coachingEngine';
-import { computeKneeAnkleAlignment } from '../../engines/poseGeometry';
-import { SquatEngine } from '../../engines/squatEngine';
-import { computeAverageLandmarkVisibility } from '../pose/poseMetrics';
-import type { PoseFrame } from '../../types/contracts';
 import { canStartCamera, canStopCamera } from './cameraLifecycle';
-import { useCameraStream } from './useCameraStream';
-import { usePoseTracking } from '../pose/usePoseTracking';
-import type {
-  PoseDelegate,
-  PoseModelStatus,
-  PoseTelemetrySnapshot,
-} from '../pose/poseMetrics';
 
+/**
+ * Diagnostic camera & MediaPipe pose preview panel consuming the singleton
+ * AppRuntimeProvider camera stream and PoseLandmarker without owning separate instances.
+ */
 export function CameraPosePanel() {
+  const poseEngine = useAppStore((s) => s.poseEngine);
+  const poseTelemetry = useAppStore((s) => s.poseTelemetry);
   const {
-    poseEngine,
-    poseTelemetry,
-    workout,
-    coachingEnabled,
-    squatSessionEpoch,
-    setCameraStatus,
-    setPoseEngine,
-    setPoseTelemetry,
-    setSquatSnapshot,
-    recordCoachingEvent,
-    startSquatSessionIfIdle,
-    addDiagnostic,
-  } = useAppStore();
-
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [mirrored, setMirrored] = useState(true);
-  const squatEngineRef = useRef<SquatEngine>(new SquatEngine());
-  const coachingEngineRef = useRef<CoachingDecisionEngine>(new CoachingDecisionEngine());
-  const lastSquatEmitMsRef = useRef(0);
-  const lastCoachEvalMsRef = useRef(0);
-  const lastSquatStateRef = useRef<string>('idle');
-  const lastValidRepsRef = useRef(0);
-  const lastIncompleteRepsRef = useRef(0);
-  const workoutStatusRef = useRef(workout.status);
-  workoutStatusRef.current = workout.status;
-
-  const logCameraDiagnostic = useCallback(
-    (level: 'info' | 'warn' | 'error', message: string) => {
-      addDiagnostic({ subsystem: 'camera', level, message });
-    },
-    [addDiagnostic],
-  );
-
-  const logPoseDiagnostic = useCallback(
-    (level: 'info' | 'warn' | 'error', message: string) => {
-      addDiagnostic({ subsystem: 'pose', level, message });
-    },
-    [addDiagnostic],
-  );
-
-  const {
-    videoRef,
     cameraStatus,
     cameraError,
     resolution,
+    activeStream,
+    mirrored,
+    setMirrored,
+    attachPreviewCanvas,
     startCamera,
     stopCamera,
     restartCamera,
-  } = useCameraStream({
-    onDiagnostic: logCameraDiagnostic,
-  });
+  } = useCameraRuntime();
+
+  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    setCameraStatus(cameraStatus);
-    if (cameraStatus === 'active') {
-      startSquatSessionIfIdle(Date.now());
-    } else {
-      const stoppedSnapshot = squatEngineRef.current.stopTracking();
-      lastSquatStateRef.current = stoppedSnapshot.state;
-      setSquatSnapshot(stoppedSnapshot);
+    const videoEl = previewVideoRef.current;
+    if (!videoEl) return;
+    videoEl.srcObject = activeStream;
+    if (activeStream) {
+      void videoEl.play().catch(() => undefined);
     }
-  }, [cameraStatus, setCameraStatus, setSquatSnapshot, startSquatSessionIfIdle]);
-
-  useEffect(() => {
-    coachingEngineRef.current.updateConfig({ enabled: coachingEnabled });
-  }, [coachingEnabled]);
-
-  useEffect(() => {
-    if (squatSessionEpoch === 0) return;
-    const fresh = squatEngineRef.current.reset();
-    coachingEngineRef.current.resetSession(useAppStore.getState().workoutSessionId);
-    lastSquatStateRef.current = fresh.state;
-    lastValidRepsRef.current = 0;
-    lastIncompleteRepsRef.current = 0;
-    lastSquatEmitMsRef.current = 0;
-    lastCoachEvalMsRef.current = 0;
-    setSquatSnapshot(fresh);
-  }, [squatSessionEpoch, setSquatSnapshot]);
-
-  useEffect(() => {
     return () => {
-      setCameraStatus('idle');
-      setPoseEngine({ modelStatus: 'uninitialized', delegate: null });
-      setPoseTelemetry({
-        detectedPeople: 0,
-        averageVisibility: null,
-        fps: 0,
-        inferenceMs: 0,
-        trackingStatus: 'idle',
-      });
+      // Detach DOM preview element only; never stop shared MediaStream tracks on panel unmount.
+      videoEl.srcObject = null;
     };
-  }, [setCameraStatus, setPoseEngine, setPoseTelemetry]);
+  }, [activeStream]);
 
-  const handleModelStatusChange = useCallback(
-    (modelStatus: PoseModelStatus, delegate: PoseDelegate | null, error?: string) => {
-      setPoseEngine({ modelStatus, delegate, error });
-    },
-    [setPoseEngine],
-  );
-
-  const handleTelemetryUpdate = useCallback(
-    (snapshot: PoseTelemetrySnapshot) => {
-      setPoseTelemetry(snapshot);
-    },
-    [setPoseTelemetry],
-  );
-
-  const handlePoseFrame = useCallback(
-    (frame: PoseFrame, aspectRatio: number) => {
-      if (workoutStatusRef.current !== 'active') {
-        return;
-      }
-
-      const next = squatEngineRef.current.processFrame(frame, aspectRatio);
-      const now = frame.timestampMs;
-      const stateChanged = next.state !== lastSquatStateRef.current;
-      const repChanged =
-        next.validReps !== lastValidRepsRef.current ||
-        next.incompleteReps !== lastIncompleteRepsRef.current;
-      const throttleElapsed = now - lastSquatEmitMsRef.current >= 150;
-
-      if (repChanged && next.validReps > lastValidRepsRef.current && next.latestTempo) {
-        addDiagnostic({
-          subsystem: 'pose',
-          level: 'info',
-          message: `Squat rep #${next.validReps} completed (${next.currentDepth ?? 'n/a'}, tempo ${next.latestTempo.notation}).`,
-        });
-      }
-
-      if (stateChanged || repChanged || throttleElapsed) {
-        lastSquatStateRef.current = next.state;
-        lastValidRepsRef.current = next.validReps;
-        lastIncompleteRepsRef.current = next.incompleteReps;
-        lastSquatEmitMsRef.current = now;
-        setSquatSnapshot(next);
-      }
-
-      if (stateChanged || repChanged || now - lastCoachEvalMsRef.current >= 250) {
-        lastCoachEvalMsRef.current = now;
-        const storeState = useAppStore.getState();
-        const confidence = computeAverageLandmarkVisibility(frame.landmarks);
-        const kneeAlignment = frame.trackingOk
-          ? computeKneeAnkleAlignment(frame, { imageAspectRatio: aspectRatio })
-          : null;
-
-        const coachEvent = coachingEngineRef.current.evaluate({
-          sessionId: storeState.workoutSessionId,
-          workoutStatus: storeState.workout.status,
-          timestampMs: now,
-          squatSnapshot: next,
-          trackingStatus: frame.trackingOk ? 'tracking' : 'tracking_lost',
-          confidence,
-          kneeAlignment,
-        });
-
-        if (coachEvent) {
-          recordCoachingEvent(coachEvent, coachingEngineRef.current.getStats());
-          addDiagnostic({
-            subsystem: 'pose',
-            level: coachEvent.severity === 'critical' ? 'warn' : 'info',
-            message: `Coach [${coachEvent.type}]: ${coachEvent.message}`,
-          });
-        }
-      }
-    },
-    [addDiagnostic, recordCoachingEvent, setSquatSnapshot],
-  );
-
-  usePoseTracking({
-    videoRef,
-    canvasRef,
-    cameraStatus,
-    mirrored,
-    onModelStatusChange: handleModelStatusChange,
-    onTelemetryUpdate: handleTelemetryUpdate,
-    onPoseFrame: handlePoseFrame,
-    onDiagnostic: logPoseDiagnostic,
-  });
+  useEffect(() => {
+    attachPreviewCanvas(previewCanvasRef.current);
+    return () => {
+      attachPreviewCanvas(null);
+    };
+  }, [attachPreviewCanvas]);
 
   const canStart = canStartCamera(cameraStatus);
   const canStop = canStopCamera(cameraStatus);
@@ -223,7 +74,7 @@ export function CameraPosePanel() {
             Webcam & MediaPipe Pose Tracking
           </h2>
           <p className="mt-0.5 text-xs text-slate-400">
-            Local-only frame processing via MediaPipe PoseLandmarker (VIDEO mode).
+            Local-only frame processing via shared singleton MediaPipe PoseLandmarker (VIDEO mode).
           </p>
         </div>
 
@@ -293,7 +144,7 @@ export function CameraPosePanel() {
         <div className="lg:col-span-2">
           <div className="relative flex min-h-[260px] w-full items-center justify-center overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
             <video
-              ref={videoRef}
+              ref={previewVideoRef}
               playsInline
               muted
               className={`block h-auto w-full ${mirrored ? '-scale-x-100' : ''} ${
@@ -301,7 +152,7 @@ export function CameraPosePanel() {
               }`}
             />
             <canvas
-              ref={canvasRef}
+              ref={previewCanvasRef}
               className="pointer-events-none absolute inset-0 h-full w-full"
             />
             {cameraStatus !== 'active' && (

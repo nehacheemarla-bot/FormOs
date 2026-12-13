@@ -100,6 +100,52 @@ export function generateWorkoutRecommendation(
     });
   }
 
+  // Multi-exercise scope check: adaptive progression currently models Bodyweight Squat repetitions only.
+  const exerciseBreakdown = trainingProfile.exerciseHistory.exercises;
+  const squatSummary = exerciseBreakdown.find(
+    (entry) => entry.exerciseId === 'bodyweight_squat' || entry.workoutType === 'squat',
+  );
+  const squatSessionsCount = squatSummary?.sessionsCount ?? 0;
+  const nonSquatSessionsCount = Math.max(0, sessionsCount - squatSessionsCount);
+
+  if (sessionsCount > 0 && exerciseBreakdown.length > 0 && squatSessionsCount === 0) {
+    warnings.push(
+      'Adaptive target recommendations currently evaluate bodyweight squat repetition history only; non-squat adaptive progression is unsupported.',
+    );
+
+    return WorkoutRecommendationSchema.parse({
+      recommendationId: buildRecommendationId(
+        'insufficient_data',
+        clampedCurrentTarget,
+        sessionsCount,
+        generatedAtIso,
+      ),
+      generatedAtIso,
+      workoutType: 'squat',
+      recommendationCategory: 'insufficient_data',
+      suggestedRepTarget: clampedCurrentTarget,
+      previousRepTarget: validCurrentTarget,
+      confidence: 'low',
+      dataCompleteness: trainingProfile.dataCompleteness,
+      rationale: `${sessionsCount} completed non-squat session(s) recorded. Exercise-specific adaptive target progression currently supports Bodyweight Squat only, so your target stays at ${clampedCurrentTarget} without fabricating progression metrics.`,
+      supportingEvidence: {
+        completed_workouts: sessionsCount,
+        squat_sessions: 0,
+        non_squat_sessions: nonSquatSessionsCount,
+        adaptive_model_scope: 'bodyweight_squat_only',
+      },
+      warnings,
+      requiresUserApproval: true,
+      recommendationStatus: 'pending_approval',
+    });
+  }
+
+  if (nonSquatSessionsCount > 0) {
+    warnings.push(
+      `Includes ${nonSquatSessionsCount} non-squat session(s); adaptive target progression rules apply to Bodyweight Squat repetition trends only.`,
+    );
+  }
+
   // 2. Insufficient history (< minSessionsForProgression) -> stay conservative
   if (sessionsCount < config.minSessionsForProgression) {
     const suggested = Math.min(clampedCurrentTarget, config.beginnerStartingReps);

@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Trainer Memory</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .orb-core-pulse { animation: orbBreathe 3s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden flex items-center justify-between px-xl py-lg border-b border-outline bg-surface-container-low">
+    <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+        <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+        <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+      </svg>
+      <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+    </a>
+    <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation" class="p-sm rounded-md border border-outline text-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+    </button>
+  </header>
+
+  <!-- Shared Desktop Sidebar Shell -->
+  <aside id="app-sidebar" class="hidden lg:flex lg:w-64 shrink-0 bg-surface-container-low border-r border-outline flex-col justify-between p-xl min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-2xl">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm px-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-headline-sm text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <nav aria-label="Application navigation" class="flex flex-col gap-xs">
+        <a href="../overview/HomeDashboard.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span>Overview</span>
+        </a>
+        <a href="../trainer/AiTrainer.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+          <span>AI Trainer</span>
+        </a>
+        <a href="../workouts/WorkoutPlanner.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+          <span>Workouts</span>
+        </a>
+        <a href="../verification/CoachingVerification.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+          <span>Progress</span>
+        </a>
+        <a href="../completion/WorkoutCompletionReport.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">emoji_events</span>
+          <span>Personal Records</span>
+        </a>
+        <a href="../completion/WorkoutCompletionReport.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          <span>History</span>
+        </a>
+        <a href="TrainerMemory.html" aria-current="page" class="flex items-center gap-md px-md py-md rounded-md bg-surface-container text-primary border border-outline font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+          <span>Trainer Memory</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <a href="../trainer/AiTrainer.html" class="p-md rounded-lg bg-surface border border-outline hover:border-primary flex items-center gap-md transition-colors duration-state-change">
+        <div class="w-xl h-xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+          <span class="w-sm h-sm rounded-full bg-primary"></span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Talk to trainer</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Voice ready</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="flex flex-col gap-md pt-xl border-t border-outline-variant">
+      <div class="flex items-center gap-sm px-sm">
+        <span class="w-sm h-sm rounded-full bg-success shrink-0" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Connected · Vision ready</span>
+      </div>
+      <div class="flex items-center justify-between gap-sm p-sm rounded-lg bg-surface border border-outline">
+        <div class="flex items-center gap-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzZTrhx2Kk4tG2i50RVuklb92x3bb33byIq2ZA8IWZ2H8ZbF9qRwrL2yrApQAouD44gM0tPCpZN1A-MVWum_IPoOmVjC6mcczN-JgVt7WvHrtPvTY6-FCZKX3ggXvCX6ZcAdpDkTuUbRG19WOiuw284mYY-6-4vQKePl9duHDplUron7K0rn6bLMtRonwEgtMDumyrAk3--9mpgX5lo6h3vSLyGG_mw83ol7mu0Di1VtOGZhlb" alt="Dwarak" class="w-2xl h-2xl rounded-full object-cover">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Dwarak</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Strength focus</span>
+          </div>
+        </div>
+        <a href="#settings" aria-label="Open settings" class="p-xs text-on-surface-variant hover:text-on-surface rounded-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Persistent Memory Workspace -->
+  <main class="flex-1 min-w-0 px-xl lg:px-3xl py-2xl lg:py-3xl max-w-6xl mx-auto w-full flex flex-col gap-2xl">
+
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-xl pb-xl border-b border-outline">
+      <div class="flex flex-col gap-sm max-w-2xl">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Persistent memory</span>
+          <span class="text-muted">·</span>
+          <button type="button" id="toggle-empty-btn" class="font-label text-label-sm text-muted hover:text-on-surface underline">
+            Preview empty state
+          </button>
+        </div>
+        <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance">
+          Your trainer knows you.
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+          FORMOS remembers the details that help make your workouts more personal. You stay in control of every preference.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-md">
+        <button type="button" id="memory-toggle-btn" class="px-lg py-md rounded-full bg-surface-container-low border border-outline text-success font-label text-label-md">
+          Memory enabled
+        </button>
+        <button type="button" id="clear-mem-btn" class="px-lg py-md rounded-full bg-surface-container-low border border-outline text-error hover:bg-surface-container font-label text-label-md">
+          Clear memories
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Memory View -->
+    <div id="active-memory-view" class="flex flex-col gap-2xl">
+
+      <!-- Editable Profile Summary + Conversational Memory Orb -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-stretch">
+        <!-- Profile Summary -->
+        <div class="lg:col-span-7 bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col justify-between gap-lg">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzZTrhx2Kk4tG2i50RVuklb92x3bb33byIq2ZA8IWZ2H8ZbF9qRwrL2yrApQAouD44gM0tPCpZN1A-MVWum_IPoOmVjC6mcczN-JgVt7WvHrtPvTY6-FCZKX3ggXvCX6ZcAdpDkTuUbRG19WOiuw284mYY-6-4vQKePl9duHDplUron7K0rn6bLMtRonwEgtMDumyrAk3--9mpgX5lo6h3vSLyGG_mw83ol7mu0Di1VtOGZhlb" alt="Dwarak" class="w-3xl h-3xl rounded-full object-cover border border-outline">
+              <div>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Dwarak</h2>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Profile &amp; training baseline</span>
+              </div>
+            </div>
+            <a href="../onboarding/FormosOnboarding.html" class="font-label text-label-md text-primary hover:underline">Edit profile</a>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-md pt-sm">
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="font-label text-label-sm text-muted block">Goal</span>
+              <span class="font-title text-body-md text-on-surface">Build strength</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="font-label text-label-sm text-muted block">Experience</span>
+              <span class="font-title text-body-md text-on-surface">Beginner</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="font-label text-label-sm text-muted block">Session length</span>
+              <span class="font-title text-body-md text-on-surface tabular-nums">15 minutes</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="font-label text-label-sm text-muted block">Equipment</span>
+              <span class="font-title text-body-md text-on-surface">Bodyweight</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="font-label text-label-sm text-muted block">Rest interval</span>
+              <span class="font-title text-body-md text-primary tabular-nums">60 seconds</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="font-label text-label-sm text-muted block">Coaching cues</span>
+              <span class="font-title text-body-md text-on-surface">Concise</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversational Memory Orb -->
+        <div class="lg:col-span-5 bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col justify-between gap-lg">
+          <div class="flex items-center gap-md">
+            <div class="w-2xl h-2xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+              <div class="w-md h-md rounded-full bg-primary orb-core-pulse"></div>
+            </div>
+            <div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary block">Update memory by voice</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Try a command</span>
+            </div>
+          </div>
+
+          <p id="mem-orb-reply" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+            &#34;Tell me anything to remember or forget—like your preferred rest times or coaching style.&#34;
+          </p>
+
+          <div class="flex flex-wrap gap-xs">
+            <button type="button" data-mem-cmd="rest" class="mem-cmd-btn px-md py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">&#34;Remember 60s rest&#34;</button>
+            <button type="button" data-mem-cmd="short" class="mem-cmd-btn px-md py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">&#34;Keep cues concise&#34;</button>
+            <button type="button" data-mem-cmd="forget" class="mem-cmd-btn px-md py-xs rounded-full bg-surface border border-outline hover:border-primary font-body text-body-sm text-on-surface-variant hover:text-on-surface">&#34;Forget rest preference&#34;</button>
+          </div>
+
+          <form id="add-pref-form" class="flex items-center gap-sm">
+            <input type="text" id="add-pref-input" placeholder="Add a training preference..." class="flex-1 px-lg py-sm rounded-full bg-surface border border-outline text-on-surface placeholder-muted font-body text-body-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <button type="submit" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-sm">Add</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Memory Categories with Provenance -->
+      <section aria-label="Memory categories" class="grid grid-cols-1 md:grid-cols-2 gap-xl" id="memory-list">
+        <!-- Fitness Goals -->
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Fitness goals</span>
+          <div class="flex flex-col gap-sm">
+            <div class="p-md rounded-lg bg-surface border border-outline flex items-start justify-between gap-md">
+              <div>
+                <p class="font-body text-body-md text-on-surface">Build functional strength and establish a consistent evening routine.</p>
+                <span class="font-label text-label-sm text-muted">User provided · Dec 01</span>
+              </div>
+              <button type="button" aria-label="Delete memory" class="del-mem-btn text-muted hover:text-error p-xs"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_outline</span></button>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline flex items-start justify-between gap-md">
+              <div>
+                <p class="font-body text-body-md text-on-surface">Improve squat movement consistency.</p>
+                <span class="font-label text-label-sm text-muted">User-confirmed preference · Dec 08</span>
+              </div>
+              <button type="button" aria-label="Delete memory" class="del-mem-btn text-muted hover:text-error p-xs"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_outline</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Training & Coaching Preferences -->
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Training &amp; coaching preferences</span>
+          <div class="flex flex-col gap-sm">
+            <div class="p-md rounded-lg bg-surface border border-outline flex items-start justify-between gap-md">
+              <div>
+                <p class="font-body text-body-md text-on-surface">Prefers 15-minute bodyweight workouts in the evening.</p>
+                <span class="font-label text-label-sm text-muted">User provided · Dec 01</span>
+              </div>
+              <button type="button" aria-label="Delete memory" class="del-mem-btn text-muted hover:text-error p-xs"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_outline</span></button>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline flex items-start justify-between gap-md">
+              <div>
+                <p class="font-body text-body-md text-on-surface">Prefers 60-second rest periods and concise spoken cues between reps.</p>
+                <span class="font-label text-label-sm text-primary">User-confirmed preference · Updated Dec 10</span>
+              </div>
+              <button type="button" aria-label="Delete memory" class="del-mem-btn text-muted hover:text-error p-xs"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_outline</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workout Observations -->
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Workout observations</span>
+          <div class="flex flex-col gap-sm">
+            <div class="p-md rounded-lg bg-surface border border-outline flex items-start justify-between gap-md">
+              <div>
+                <p class="font-body text-body-md text-on-surface">Squat tempo stabilized (0.2s spread) after pacing cue; reached 14 reps PR.</p>
+                <span class="font-label text-label-sm text-muted">Workout observation · Dec 10</span>
+              </div>
+              <button type="button" aria-label="Delete memory" class="del-mem-btn text-muted hover:text-error p-xs"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete_outline</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- How Memory Affects Future Workouts -->
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-md">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">How memory shapes your next session</span>
+          <div class="flex flex-col gap-sm font-body text-body-sm text-on-surface-variant">
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="text-on-surface font-semibold block">60-second rest intervals</span>
+              <span>Future Lower Body proposals automatically default to 60s recovery.</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="text-on-surface font-semibold block">Short spoken instructions</span>
+              <span>FORMOS delivers brief cues mid-set without long explanations.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Memory Privacy Explanation -->
+      <section aria-label="Memory privacy" class="bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col sm:flex-row sm:items-center justify-between gap-lg">
+        <div class="flex items-start gap-md max-w-3xl">
+          <span class="material-symbols-outlined text-success text-title-lg shrink-0" aria-hidden="true">lock</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            You control your stored preferences. Webcam-based movement processing happens locally on your device and raw footage is never stored. Relevant workout metrics and preferences are saved for personalization and used as context when you speak with FORMOS.
+          </p>
+        </div>
+        <a href="../workouts/WorkoutPlanner.html" class="shrink-0 font-label text-label-md text-primary hover:underline">View Workout Planner →</a>
+      </section>
+    </div>
+
+    <!-- Inviting Empty State (Hidden by default, toggleable) -->
+    <section id="empty-memory-view" class="hidden bg-surface-container-low border border-outline rounded-xl p-3xl flex flex-col items-center text-center gap-xl max-w-2xl mx-auto my-xl">
+      <div class="w-3xl h-3xl rounded-full bg-primary-container border border-primary flex items-center justify-center">
+        <div class="w-lg h-lg rounded-full bg-primary orb-core-pulse"></div>
+      </div>
+      <div class="flex flex-col gap-sm">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+          &#34;Every great trainer starts by getting to know you.&#34;
+        </h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Your Trainer Memory is currently empty. Share your goals or complete your first workout so FORMOS can tailor future sessions to you.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-md">
+        <a href="../trainer/AiTrainer.html" class="px-xl py-md rounded-full bg-primary text-on-primary font-label text-label-md">Tell FORMOS about yourself</a>
+        <a href="../onboarding/FormosOnboarding.html" class="px-lg py-md rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Set training preferences</a>
+        <a href="../live/LiveSession.html" class="px-lg py-md rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-md">Complete first workout</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Memory Deletion Confirmation Modal -->
+  <div id="del-modal" class="hidden fixed inset-0 z-50 bg-surface/80 flex items-center justify-center p-xl" role="dialog" aria-modal="true" aria-labelledby="del-modal-title">
+    <div class="bg-surface-container border border-outline rounded-xl p-2xl max-w-md w-full flex flex-col gap-lg">
+      <h2 id="del-modal-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Clear personalization memory?</h2>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Removing trainer memories resets your coaching preferences and learned observations. Your completed workout history and personal records remain intact.
+      </p>
+      <div class="flex items-center justify-end gap-md pt-sm">
+        <button type="button" id="cancel-del-btn" class="px-lg py-md rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Keep memories</button>
+        <button type="button" id="confirm-del-btn" class="px-xl py-md rounded-full bg-error text-on-error font-label text-label-md">Clear memories</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      if (mobileBtn && sidebar) {
+        mobileBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      const activeView = document.getElementById('active-memory-view');
+      const emptyView = document.getElementById('empty-memory-view');
+      const toggleEmptyBtn = document.getElementById('toggle-empty-btn');
+      toggleEmptyBtn.addEventListener('click', function () {
+        const isEmpty = !emptyView.classList.contains('hidden');
+        emptyView.classList.toggle('hidden', isEmpty);
+        activeView.classList.toggle('hidden', !isEmpty);
+        toggleEmptyBtn.textContent = isEmpty ? 'Preview empty state' : 'Back to active memory';
+      });
+
+      const cmdReplies = {
+        rest: '"Got it. I\'ll keep 60-second rest intervals as your default for lower-body workouts."',
+        short: '"Understood—I\'ll keep spoken coaching cues brief while you\'re moving."',
+        forget: '"Removed your previous rest preference. I\'ll use standard 30-second intervals unless you ask otherwise."'
+      };
+      document.querySelectorAll('.mem-cmd-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const r = cmdReplies[btn.getAttribute('data-mem-cmd')];
+          if (r) document.getElementById('mem-orb-reply').textContent = r;
+        });
+      });
+
+      const delModal = document.getElementById('del-modal');
+      document.getElementById('clear-mem-btn').addEventListener('click', function () { delModal.classList.remove('hidden'); });
+      document.getElementById('cancel-del-btn').addEventListener('click', function () { delModal.classList.add('hidden'); });
+      document.getElementById('confirm-del-btn').addEventListener('click', function () {
+        delModal.classList.add('hidden');
+        activeView.classList.add('hidden');
+        emptyView.classList.remove('hidden');
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -31,6 +31,7 @@ export function useCameraStream(options: UseCameraStreamOptions = {}) {
   const [cameraStatus, setCameraStatus] = useState<CameraStatus>('idle');
   const [cameraError, setCameraError] = useState<CameraErrorInfo | null>(null);
   const [resolution, setResolution] = useState<CameraResolution | null>(null);
+  const [activeStream, setActiveStream] = useState<MediaStream | null>(null);
 
   const updateStatus = useCallback((next: CameraStatus) => {
     statusRef.current = next;
@@ -47,6 +48,7 @@ export function useCameraStream(options: UseCameraStreamOptions = {}) {
     const stopped = stopMediaStream(streamRef.current, videoRef.current);
     streamRef.current = null;
     if (isMountedRef.current) {
+      setActiveStream(null);
       setResolution(null);
     }
     return stopped;
@@ -124,6 +126,9 @@ export function useCameraStream(options: UseCameraStreamOptions = {}) {
       }
 
       streamRef.current = stream;
+      if (isMountedRef.current) {
+        setActiveStream(stream);
+      }
 
       const handleTrackEnded = () => {
         if (!isMountedRef.current || opId !== operationIdRef.current) {
@@ -204,6 +209,7 @@ export function useCameraStream(options: UseCameraStreamOptions = {}) {
   return {
     videoRef,
     streamRef,
+    activeStream,
     cameraStatus,
     cameraError,
     resolution,

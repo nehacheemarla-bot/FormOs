@@ -3,13 +3,16 @@ import { loadServerEnv } from './env.js';
 import { handleFormosHttpRequest } from './trainingProfileRoute.js';
 import { attachVoiceWebSocketServer } from './voiceSocket.js';
 
-const env = loadServerEnv(process.env, { loadDotEnv: true });
+const getLatestEnv = () => loadServerEnv(process.env, { loadDotEnv: true });
+const env = getLatestEnv();
 
 export function createFormosServer(serverEnv = env) {
   const server = createServer((req, res) => {
-    void handleFormosHttpRequest(req, res, serverEnv);
+    void handleFormosHttpRequest(req, res, serverEnv === env ? getLatestEnv() : serverEnv);
   });
-  attachVoiceWebSocketServer(server, serverEnv);
+  attachVoiceWebSocketServer(server, serverEnv, {
+    getEnv: serverEnv === env ? getLatestEnv : undefined,
+  });
   return server;
 }
 

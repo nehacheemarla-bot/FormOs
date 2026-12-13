@@ -1,13 +1,153 @@
 @import "tailwindcss";
 
 @theme {
-  --color-lab-bg: #0b1120;
-  --color-lab-surface: #111827;
-  --color-lab-border: #1e293b;
+  --color-primary: #C7F950;
+  --color-on-primary: #101110;
+  --color-primary-container: #263500;
+  --color-on-primary-container: #D8FF7F;
+  --color-surface: #101110;
+  --color-surface-container-low: #171917;
+  --color-surface-container: #1C1E1C;
+  --color-surface-container-high: #232623;
+  --color-on-surface: #F5F5F5;
+  --color-on-surface-variant: #A3A7A0;
+  --color-muted: #858985;
+  --color-outline: #2C302C;
+  --color-outline-variant: #222522;
+  --color-success: #56D69A;
+  --color-on-success: #101110;
+  --color-warning: #F5B84B;
+  --color-on-warning: #101110;
+  --color-error: #FF6464;
+  --color-on-error: #101110;
+
+  /* Preserved lab aliases for Diagnostics compatibility */
+  --color-lab-bg: #101110;
+  --color-lab-surface: #171917;
+  --color-lab-border: #2C302C;
+
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-headline: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-metric: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-label: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 }
 
 body {
-  background-color: var(--color-lab-bg);
-  color: #f1f5f9;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes orbBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes orbRingExpand {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+@keyframes orbSpeakWave {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes orbSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orb-core-pulse {
+  animation: orbBreathe 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.orb-core-speak {
+  animation: orbSpeakWave 0.95s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.orb-ring-1 {
+  animation: orbRingExpand 2.4s cubic-bezier(0.2, 0, 0, 1) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.orb-ring-2 {
+  animation: orbRingExpand 2.4s cubic-bezier(0.2, 0, 0, 1) 0.8s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.orb-orbit {
+  animation: orbSpin 2.4s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-core-pulse,
+  .orb-core-speak,
+  .orb-ring-1,
+  .orb-ring-2,
+  .orb-orbit {
+    animation: none !important;
+  }
+}
+
+/* Subtle dark scrollbar for sidebar navigation and overflow containers */
+.formos-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #2c302c #171917;
+}
+.formos-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.formos-scroll::-webkit-scrollbar-track {
+  background: #171917;
+}
+.formos-scroll::-webkit-scrollbar-thumb {
+  background-color: #2c302c;
+  border-radius: 9999px;
+}
+.formos-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: #3f443f;
 }

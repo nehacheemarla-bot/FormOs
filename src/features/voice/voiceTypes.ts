@@ -40,7 +40,7 @@ export interface IncomingToolCall {
 }
 
 export type ServerVoiceMessage =
-  | { type: 'status'; state: 'connecting' | 'connected' }
+  | { type: 'status'; state: 'connecting' | 'connected' | 'reconnecting'; reason?: string }
   | { type: 'audio_chunk'; data: string; sampleRate: number }
   | { type: 'transcript'; role: 'user' | 'assistant'; text: string; finished?: boolean }
   | { type: 'tool_call'; id: string; name: RegisteredToolName; args: Record<string, unknown> }
@@ -65,6 +65,7 @@ export interface ClientCoachingCue {
 }
 
 export type ClientVoiceMessage =
+  | { type: 'auth'; accessToken: string }
   | { type: 'audio_chunk'; data: string; mimeType: 'audio/pcm;rate=16000' }
   | { type: 'audio_end' }
   | { type: 'workout_context'; context: WorkoutContext }

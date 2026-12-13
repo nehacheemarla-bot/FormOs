@@ -1,4 +1,14 @@
 import { z } from 'zod';
+import {
+  SUPPORTED_EXERCISE_IDS,
+  type SupportedExerciseId,
+} from '../src/exercises/exerciseTypes.js';
+
+export const WorkoutTypeSchema = z.enum(['squat', ...SUPPORTED_EXERCISE_IDS]);
+export type ProfileWorkoutType = z.infer<typeof WorkoutTypeSchema>;
+export const ExerciseIdSchema = z.enum(SUPPORTED_EXERCISE_IDS);
+export type ProfileExerciseId = SupportedExerciseId;
+export const MeasurementTypeSchema = z.enum(['repetitions', 'timed_hold']);
 
 export const MAX_ANALYSIS_SESSIONS = 100;
 export const DEFAULT_RECENT_WINDOW_SIZE = 5;
@@ -56,16 +66,25 @@ export const IsoTimestampSchema = z
 export const StoredSessionInputSchema = z.object({
   id: z.string().trim().min(1).max(120),
   timestampIso: IsoTimestampSchema,
-  workoutType: z.enum(['squat']),
+  workoutType: WorkoutTypeSchema,
+  exerciseId: ExerciseIdSchema.optional(),
+  measurementType: MeasurementTypeSchema.optional(),
   validReps: z.number().int().min(0).max(100_000),
   incompleteReps: z.number().int().min(0).max(100_000).optional().default(0),
   totalRepetitions: z.number().int().min(0).max(100_000).optional(),
+  validHoldDurationMs: z.number().min(0).max(86_400_000).optional(),
+  holdTargetSeconds: z.number().int().min(5).max(3_600).optional(),
   durationSec: z.number().min(0).max(86_400).nullable().optional(),
   averageTempoNotation: z.string().min(1).max(32).nullable().optional().default(null),
   averageRepDurationSec: z.number().min(0).max(3_600).nullable().optional().default(null),
   averageDepth: DepthClassSchema.nullable().optional().default(null),
   feedbackFrequency: FeedbackFrequencyInputSchema.optional(),
-  status: z.enum(['completed']).optional().default('completed'),
+  status: z.enum(['completed', 'incomplete', 'cancelled']).optional().default('completed'),
+  targetReps: z.number().int().min(1).max(1000).optional(),
+  completedSets: z.number().int().min(1).max(1000).optional(),
+  repDurationsMs: z.array(z.number().min(0).max(3_600_000)).max(1000).optional(),
+  startedAtIso: IsoTimestampSchema.nullable().optional(),
+  endedAtIso: IsoTimestampSchema.nullable().optional(),
   notes: z.array(z.string().max(500)).max(100).optional().default([]),
 });
 
@@ -81,9 +100,14 @@ export type TrainingProfileAnalyzeRequest = z.infer<typeof TrainingProfileAnalyz
 
 export const TrainingProfileOverviewSchema = z.object({
   totalCompletedWorkouts: z.number().int().min(0),
+  totalIncompleteWorkouts: z.number().int().min(0).optional().default(0),
+  totalCancelledWorkouts: z.number().int().min(0).optional().default(0),
   totalValidRepetitions: z.number().int().min(0),
   totalIncompleteRepetitions: z.number().int().min(0),
   totalRepetitions: z.number().int().min(0),
+  totalValidHoldSec: z.number().min(0).optional().default(0),
+  timedHoldSessionsCount: z.number().int().min(0).optional().default(0),
+  repetitionSessionsCount: z.number().int().min(0).optional().default(0),
   totalDurationSec: z.number().min(0).nullable(),
   averageWorkoutDurationSec: z.number().min(0).nullable(),
   measuredDurationSessions: z.number().int().min(0),
@@ -104,11 +128,16 @@ export const TrainingFrequencySchema = z.object({
 export type TrainingFrequency = z.infer<typeof TrainingFrequencySchema>;
 
 export const ExerciseSummaryEntrySchema = z.object({
-  workoutType: z.enum(['squat']),
+  workoutType: WorkoutTypeSchema,
+  exerciseId: ExerciseIdSchema.optional(),
+  displayName: z.string().min(1).optional(),
+  measurementType: MeasurementTypeSchema.optional(),
   sessionsCount: z.number().int().min(0),
   totalValidReps: z.number().int().min(0),
   averageValidReps: z.number().min(0).nullable(),
   bestValidReps: z.number().int().min(0).nullable(),
+  totalValidHoldSec: z.number().min(0).optional().default(0),
+  bestHoldSec: z.number().min(0).nullable().optional().default(null),
   averageDepth: DepthClassSchema.nullable(),
   latestSessionAtIso: z.string().nullable(),
 });
@@ -116,10 +145,13 @@ export const ExerciseSummaryEntrySchema = z.object({
 export const ExerciseHistoryEntrySchema = z.object({
   id: z.string().min(1),
   timestampIso: z.string().min(1),
-  workoutType: z.enum(['squat']),
+  workoutType: WorkoutTypeSchema,
+  exerciseId: ExerciseIdSchema.optional(),
+  measurementType: MeasurementTypeSchema.optional(),
   validReps: z.number().int().min(0),
   incompleteReps: z.number().int().min(0),
   totalRepetitions: z.number().int().min(0),
+  validHoldDurationMs: z.number().min(0).optional().default(0),
   durationSec: z.number().min(0).nullable(),
   averageDepth: DepthClassSchema.nullable(),
   averageTempoNotation: z.string().nullable(),
@@ -133,7 +165,8 @@ export const ExerciseHistorySchema = z.object({
 export type ExerciseHistory = z.infer<typeof ExerciseHistorySchema>;
 
 export const PersonalRecordMilestoneSchema = z.object({
-  metric: z.enum(['max_repetitions', 'best_squat_depth']),
+  metric: z.enum(['max_repetitions', 'best_squat_depth', 'longest_hold_sec']),
+  exerciseId: ExerciseIdSchema.optional(),
   value: z.union([z.number(), z.string()]),
   previousValue: z.union([z.number(), z.string()]).nullable(),
   sessionId: z.string().min(1),
@@ -205,7 +238,8 @@ export type RecentPerformance = z.infer<typeof RecentPerformanceSchema>;
 export const TrainingNoteEntrySchema = z.object({
   sessionId: z.string().min(1),
   timestampIso: z.string().min(1),
-  workoutType: z.enum(['squat']),
+  workoutType: WorkoutTypeSchema,
+  exerciseId: ExerciseIdSchema.optional(),
   note: z.string().min(1),
 });
 export type TrainingNoteEntry = z.infer<typeof TrainingNoteEntrySchema>;

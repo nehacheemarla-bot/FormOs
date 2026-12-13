@@ -1,3 +1,5 @@
+import { tryGetExerciseDefinition } from '../src/exercises/exerciseRegistry.js';
+import type { SupportedExerciseId } from '../src/exercises/exerciseTypes.js';
 import {
   BoundedSummaryRepository,
   type NormalizedSessionCollection,
@@ -182,6 +184,13 @@ function computeFrequency(
   };
 }
 
+function getSessionHoldSeconds(session: NormalizedWorkoutSession): number {
+  if (session.validHoldDurationMs > 0) {
+    return roundTo(session.validHoldDurationMs / 1000, 1);
+  }
+  return session.durationSec !== null ? roundTo(session.durationSec, 1) : 0;
+}
+
 function computePersonalRecordProgression(
   sessions: readonly NormalizedWorkoutSession[],
 ): PersonalRecordProgression {
@@ -199,12 +208,15 @@ function computePersonalRecordProgression(
   let maxRepsSession: NormalizedWorkoutSession | null = null;
   let bestDepthRank = 0;
   let bestDepthSession: NormalizedWorkoutSession | null = null;
+  let bestHoldSec = 0;
+  let bestHoldSession: NormalizedWorkoutSession | null = null;
   let bestOverallSession: NormalizedWorkoutSession | null = null;
 
   for (const session of sessions) {
-    if (session.validReps > 0 && session.validReps > maxReps) {
+    if (session.measurementType === 'repetitions' && session.validReps > 0 && session.validReps > maxReps) {
       progression.push({
         metric: 'max_repetitions',
+        exerciseId: session.exerciseId,
         value: session.validReps,
         previousValue: maxReps > 0 ? maxReps : null,
         sessionId: session.id,
@@ -214,11 +226,16 @@ function computePersonalRecordProgression(
       maxRepsSession = session;
     }
 
-    if (session.averageDepth !== null && session.validReps > 0) {
+    if (
+      session.exerciseId === 'bodyweight_squat' &&
+      session.averageDepth !== null &&
+      session.validReps > 0
+    ) {
       const rank = DEPTH_RANK[session.averageDepth];
       if (rank > bestDepthRank) {
         progression.push({
           metric: 'best_squat_depth',
+          exerciseId: session.exerciseId,
           value: session.averageDepth,
           previousValue: bestDepthRank > 0 ? RANK_TO_DEPTH[bestDepthRank] : null,
           sessionId: session.id,
@@ -229,7 +246,23 @@ function computePersonalRecordProgression(
       }
     }
 
-    if (session.validReps > 0) {
+    if (session.measurementType === 'timed_hold') {
+      const holdSec = getSessionHoldSeconds(session);
+      if (holdSec > 0 && holdSec > bestHoldSec) {
+        progression.push({
+          metric: 'longest_hold_sec',
+          exerciseId: session.exerciseId,
+          value: holdSec,
+          previousValue: bestHoldSec > 0 ? bestHoldSec : null,
+          sessionId: session.id,
+          achievedAtIso: session.timestampIso,
+        });
+        bestHoldSec = holdSec;
+        bestHoldSession = session;
+      }
+    }
+
+    if (session.measurementType === 'repetitions' && session.validReps > 0) {
       if (!bestOverallSession) {
         bestOverallSession = session;
       } else if (session.validReps !== bestOverallSession.validReps) {
@@ -252,6 +285,15 @@ function computePersonalRecordProgression(
     }
   }
 
+  const bestSummarySession = bestOverallSession ?? bestHoldSession;
+  const bestSummaryValue = bestOverallSession
+    ? bestOverallSession.exerciseId === 'bodyweight_squat'
+      ? `${bestOverallSession.validReps} reps (${bestOverallSession.averageDepth ?? 'unavailable'} depth, ${bestOverallSession.durationSec !== null ? `${bestOverallSession.durationSec}s` : 'duration unavailable'})`
+      : `${bestOverallSession.validReps} reps (${tryGetExerciseDefinition(bestOverallSession.exerciseId)?.displayName ?? bestOverallSession.exerciseId}, ${bestOverallSession.durationSec !== null ? `${bestOverallSession.durationSec}s` : 'duration unavailable'})`
+    : bestHoldSession
+      ? `${bestHoldSec}s hold (${tryGetExerciseDefinition(bestHoldSession.exerciseId)?.displayName ?? bestHoldSession.exerciseId})`
+      : null;
+
   return {
     maxRepetitions: {
       value: maxRepsSession ? maxRepsSession.validReps : null,
@@ -263,11 +305,11 @@ function computePersonalRecordProgression(
       sessionId: bestDepthSession?.id ?? null,
       achievedAtIso: bestDepthSession?.timestampIso ?? null,
     },
-    bestSession: bestOverallSession
+    bestSession: bestSummarySession
       ? {
-          value: `${bestOverallSession.validReps} reps (${bestOverallSession.averageDepth ?? 'unavailable'} depth, ${bestOverallSession.durationSec !== null ? `${bestOverallSession.durationSec}s` : 'duration unavailable'})`,
-          sessionId: bestOverallSession.id,
-          achievedAtIso: bestOverallSession.timestampIso,
+          value: bestSummaryValue,
+          sessionId: bestSummarySession.id,
+          achievedAtIso: bestSummarySession.timestampIso,
         }
       : { value: null, sessionId: null, achievedAtIso: null },
     progression,
@@ -508,13 +550,14 @@ function computeDurationTrend(
 
 function buildTrainingInsights(params: {
   sessions: readonly NormalizedWorkoutSession[];
+  squatSessionsCount: number;
   frequency: TrainingFrequency;
   pr: PersonalRecordProgression;
   repsTrend: MetricTrend;
   depthTrend: MetricTrend;
   formTrend: FormQualityTrend;
 }): TrainingInsight[] {
-  const { sessions, frequency, pr, repsTrend, depthTrend, formTrend } = params;
+  const { sessions, squatSessionsCount, frequency, pr, repsTrend, depthTrend, formTrend } = params;
   const insights: TrainingInsight[] = [];
 
   if (sessions.length === 0) {
@@ -523,7 +566,7 @@ function buildTrainingInsights(params: {
       category: 'data_sufficiency',
       sentiment: 'neutral',
       message:
-        'There is no completed workout history yet. Complete a squat session to generate performance analysis and trends.',
+        'There is no completed workout history yet. Complete a workout session to generate performance analysis and trends.',
       supportingData: { completed_sessions: 0 },
       reliable: false,
     });
@@ -549,7 +592,7 @@ function buildTrainingInsights(params: {
       id: 'insight-reps-improving',
       category: 'repetitions',
       sentiment: 'positive',
-      message: `Your completed squat repetitions have increased from an average of ${repsTrend.baselineAvg} to ${repsTrend.recentAvg} valid reps across ${repsTrend.sampleCount} recorded sessions.`,
+      message: `Your completed repetition output increased from an average of ${repsTrend.baselineAvg} to ${repsTrend.recentAvg} valid reps across ${repsTrend.sampleCount} recorded sessions.`,
       supportingData: {
         baseline_avg_reps: repsTrend.baselineAvg,
         recent_avg_reps: repsTrend.recentAvg,
@@ -562,7 +605,7 @@ function buildTrainingInsights(params: {
       id: 'insight-reps-declining',
       category: 'repetitions',
       sentiment: 'attention',
-      message: `Your completed squat repetitions decreased from ${repsTrend.baselineAvg} to ${repsTrend.recentAvg} valid reps in your recent sessions.`,
+      message: `Your completed repetition output decreased from ${repsTrend.baselineAvg} to ${repsTrend.recentAvg} valid reps in your recent sessions.`,
       supportingData: {
         baseline_avg_reps: repsTrend.baselineAvg,
         recent_avg_reps: repsTrend.recentAvg,
@@ -612,7 +655,10 @@ function buildTrainingInsights(params: {
       },
       reliable: true,
     });
-  } else if (depthTrend.direction === 'insufficient_data' && sessions.length >= MIN_SESSIONS_FOR_TREND) {
+  } else if (
+    depthTrend.direction === 'insufficient_data' &&
+    squatSessionsCount >= MIN_SESSIONS_FOR_TREND
+  ) {
     insights.push({
       id: 'insight-depth-unavailable',
       category: 'data_sufficiency',
@@ -695,10 +741,21 @@ export function analyzeTrainingProfile(
     : (rawOrNormalized as NormalizedSessionCollection);
 
   const sessions = collection.sessions;
+  const repetitionSessions = sessions.filter((s) => s.measurementType === 'repetitions');
+  const timedHoldSessions = sessions.filter((s) => s.measurementType === 'timed_hold');
+  const squatSessions = sessions.filter((s) => s.exerciseId === 'bodyweight_squat');
+
   const totalCompletedWorkouts = sessions.length;
-  const totalValidRepetitions = sessions.reduce((acc, s) => acc + s.validReps, 0);
-  const totalIncompleteRepetitions = sessions.reduce((acc, s) => acc + s.incompleteReps, 0);
+  const totalValidRepetitions = repetitionSessions.reduce((acc, s) => acc + s.validReps, 0);
+  const totalIncompleteRepetitions = repetitionSessions.reduce(
+    (acc, s) => acc + s.incompleteReps,
+    0,
+  );
   const totalRepetitions = totalValidRepetitions + totalIncompleteRepetitions;
+  const totalValidHoldSec = roundTo(
+    timedHoldSessions.reduce((acc, s) => acc + getSessionHoldSeconds(s), 0),
+    1,
+  );
 
   const durationValues = sessions
     .map((s) => s.durationSec)
@@ -717,48 +774,66 @@ export function analyzeTrainingProfile(
 
   const frequency = computeFrequency(sessions, safeNowMs);
   const pr = computePersonalRecordProgression(sessions);
-  const repsTrend = computeRepetitionTrend(sessions, recentWindowSize);
-  const depthTrend = computeDepthTrend(sessions, recentWindowSize);
-  const formQualityTrend = computeFormQualityTrend(sessions, recentWindowSize);
+  const repsTrend = computeRepetitionTrend(repetitionSessions, recentWindowSize);
+  const depthTrend = computeDepthTrend(squatSessions, recentWindowSize);
+  const formQualityTrend = computeFormQualityTrend(repetitionSessions, recentWindowSize);
   const durationTrend = computeDurationTrend(sessions, recentWindowSize);
 
   const recentSlice = sessions.slice(-recentWindowSize);
+  const recentRepSlice = recentSlice.filter((s) => s.measurementType === 'repetitions');
+  const recentSquatSlice = recentSlice.filter((s) => s.exerciseId === 'bodyweight_squat');
   const recentDurations = recentSlice
     .map((s) => s.durationSec)
     .filter((d): d is number => d !== null && d > 0);
-  const recentTotalReps = recentSlice.reduce((acc, s) => acc + s.totalRepetitions, 0);
-  const recentValidReps = recentSlice.reduce((acc, s) => acc + s.validReps, 0);
+  const recentTotalReps = recentRepSlice.reduce((acc, s) => acc + s.totalRepetitions, 0);
+  const recentValidReps = recentRepSlice.reduce((acc, s) => acc + s.validReps, 0);
 
   const recentPerformance = {
     windowSize: recentWindowSize,
     sessionCount: recentSlice.length,
     averageValidReps:
-      recentSlice.length > 0 ? roundTo(mean(recentSlice.map((s) => s.validReps)), 2) : null,
+      recentRepSlice.length > 0 ? roundTo(mean(recentRepSlice.map((s) => s.validReps)), 2) : null,
     averageDurationSec: recentDurations.length > 0 ? roundTo(mean(recentDurations), 1) : null,
-    averageDepth: computeDepthClassAverage(recentSlice),
-    averageTempoNotation: computeAverageTempoNotation(recentSlice),
+    averageDepth: computeDepthClassAverage(recentSquatSlice),
+    averageTempoNotation: computeAverageTempoNotation(recentRepSlice),
     completionRate:
       recentTotalReps > 0 ? roundTo(recentValidReps / recentTotalReps, 3) : null,
   };
 
-  const validRepSessions = sessions.filter((s) => s.validReps > 0);
-  const exercises =
-    sessions.length > 0
-      ? [
-          {
-            workoutType: 'squat' as const,
-            sessionsCount: sessions.length,
-            totalValidReps: totalValidRepetitions,
-            averageValidReps: roundTo(mean(sessions.map((s) => s.validReps)), 2),
-            bestValidReps:
-              validRepSessions.length > 0
-                ? Math.max(...validRepSessions.map((s) => s.validReps))
-                : null,
-            averageDepth: computeDepthClassAverage(sessions),
-            latestSessionAtIso: sessions[sessions.length - 1].timestampIso,
-          },
-        ]
-      : [];
+  const groupedByExercise = new Map<SupportedExerciseId, NormalizedWorkoutSession[]>();
+  for (const s of sessions) {
+    const existing = groupedByExercise.get(s.exerciseId) ?? [];
+    existing.push(s);
+    groupedByExercise.set(s.exerciseId, existing);
+  }
+
+  const exercises = Array.from(groupedByExercise.entries()).map(([exerciseId, group]) => {
+    const isTimedHold = group[0].measurementType === 'timed_hold';
+    const def = tryGetExerciseDefinition(exerciseId);
+    const groupValidRepSessions = group.filter((s) => s.validReps > 0);
+    const groupTotalReps = group.reduce((acc, s) => acc + s.validReps, 0);
+    const holdValues = group.map((s) => getSessionHoldSeconds(s)).filter((sec) => sec > 0);
+    const totalHold = holdValues.length > 0 ? roundTo(holdValues.reduce((a, b) => a + b, 0), 1) : 0;
+    const bestHold = holdValues.length > 0 ? Math.max(...holdValues) : null;
+
+    return {
+      workoutType: group[0].workoutType,
+      exerciseId,
+      displayName: def?.displayName ?? exerciseId,
+      measurementType: group[0].measurementType,
+      sessionsCount: group.length,
+      totalValidReps: isTimedHold ? 0 : groupTotalReps,
+      averageValidReps: isTimedHold ? null : roundTo(mean(group.map((s) => s.validReps)), 2),
+      bestValidReps:
+        !isTimedHold && groupValidRepSessions.length > 0
+          ? Math.max(...groupValidRepSessions.map((s) => s.validReps))
+          : null,
+      totalValidHoldSec: isTimedHold ? totalHold : 0,
+      bestHoldSec: isTimedHold ? bestHold : null,
+      averageDepth: exerciseId === 'bodyweight_squat' ? computeDepthClassAverage(group) : null,
+      latestSessionAtIso: group[group.length - 1].timestampIso,
+    };
+  });
 
   const recentHistoryNewestFirst = [...sessions]
     .reverse()
@@ -767,11 +842,14 @@ export function analyzeTrainingProfile(
       id: s.id,
       timestampIso: s.timestampIso,
       workoutType: s.workoutType,
+      exerciseId: s.exerciseId,
+      measurementType: s.measurementType,
       validReps: s.validReps,
       incompleteReps: s.incompleteReps,
       totalRepetitions: s.totalRepetitions,
+      validHoldDurationMs: s.validHoldDurationMs,
       durationSec: s.durationSec,
-      averageDepth: s.averageDepth,
+      averageDepth: s.exerciseId === 'bodyweight_squat' ? s.averageDepth : null,
       averageTempoNotation: s.averageTempoNotation,
       formIssuesCount: s.totalFormIssues,
     }));
@@ -783,6 +861,7 @@ export function analyzeTrainingProfile(
         sessionId: s.id,
         timestampIso: s.timestampIso,
         workoutType: s.workoutType,
+        exerciseId: s.exerciseId,
         note,
       });
     }
@@ -790,6 +869,7 @@ export function analyzeTrainingProfile(
 
   const insights = buildTrainingInsights({
     sessions,
+    squatSessionsCount: squatSessions.length,
     frequency,
     pr,
     repsTrend,
@@ -805,9 +885,14 @@ export function analyzeTrainingProfile(
     dataCompleteness,
     overview: {
       totalCompletedWorkouts,
+      totalIncompleteWorkouts: collection.incompleteCount ?? 0,
+      totalCancelledWorkouts: collection.cancelledCount ?? 0,
       totalValidRepetitions,
       totalIncompleteRepetitions,
       totalRepetitions,
+      totalValidHoldSec,
+      timedHoldSessionsCount: timedHoldSessions.length,
+      repetitionSessionsCount: repetitionSessions.length,
       totalDurationSec,
       averageWorkoutDurationSec,
       measuredDurationSessions: durationValues.length,

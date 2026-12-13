@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { SupportedExerciseId } from '../exercises/exerciseTypes';
 import type { KneeAnkleAlignment } from './poseGeometry';
 import type { SquatLiveSnapshot } from './squatTypes';
 import type { TrackingStatus } from '../features/pose/poseMetrics';
@@ -44,6 +45,21 @@ export interface CoachingDecisionEvent {
   readonly confidence: number | null;
   readonly repNumber: number | null;
   readonly sessionId: string;
+  readonly exerciseId?: SupportedExerciseId;
+  readonly repIndex?: number | null;
+  readonly relativeSessionMs?: number;
+  readonly holdDurationMs?: number | null;
+  readonly triggeringMetric?: string | null;
+  readonly visualDeliveryStatus?: 'presented' | 'suppressed' | 'not_presented';
+  readonly spokenDeliveryStatus?: 'delivered' | 'queued' | 'skipped' | 'failed';
+  readonly spokenDeliveryState?:
+    | 'queued'
+    | 'playing'
+    | 'completed'
+    | 'interrupted'
+    | 'failed'
+    | 'disabled';
+  readonly deliveryProvider?: 'gemini_live' | 'browser_speech_synthesis' | 'visual_only';
 }
 
 export interface CoachingSessionStats {

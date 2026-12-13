@@ -4,8 +4,12 @@ export const CONFIRMATION_REQUIRED_TOOLS = new Set<RegisteredToolName>([
   'start_workout',
   'resume_workout',
   'end_workout',
+  'cancel_workout',
+  'select_exercise',
   'approve_workout_recommendation',
   'dismiss_workout_recommendation',
+  'save_trainer_preference',
+  'delete_trainer_preference',
 ]);
 
 export const DEFAULT_CONFIRMATION_TTL_MS = 30_000;
@@ -112,10 +116,22 @@ function buildConfirmationSummary(
       return 'Resume paused workout';
     case 'end_workout':
       return 'End current workout and save summary';
+    case 'cancel_workout':
+      return 'Cancel current workout session';
     case 'approve_workout_recommendation':
       return `Approve workout target recommendation (${String(args.recommendation_id ?? 'pending')})`;
     case 'dismiss_workout_recommendation':
       return `Dismiss workout target recommendation (${String(args.recommendation_id ?? 'pending')})`;
+    case 'save_trainer_preference': {
+      const valText = Array.isArray(args.value) ? args.value.join(', ') : String(args.value ?? '');
+      return `Save ${String(args.category ?? 'preference')} preference (${valText})`;
+    }
+    case 'delete_trainer_preference':
+      return args.clear_all
+        ? 'Clear all saved trainer preferences'
+        : `Delete ${String(args.category ?? 'trainer')} preference`;
+    case 'select_exercise':
+      return `Switch active workout to ${String(args.exercise_id ?? 'new exercise')} (ends/resets active progress)`;
     default:
       return toolName;
   }

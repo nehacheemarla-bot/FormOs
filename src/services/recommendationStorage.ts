@@ -7,8 +7,15 @@ import {
   type WorkoutRecommendation,
 } from '../../server/recommendationTypes';
 
-export const RECOMMENDATION_STORAGE_KEY = 'formos.recommendations.v1';
-export const TARGET_REPS_STORAGE_KEY = 'formos.target_reps.v1';
+import {
+  LEGACY_RECOMMENDATION_STORAGE_KEY,
+  LEGACY_TARGET_REPS_STORAGE_KEY,
+  resolveScopedStorageKey,
+  USER_DATA_DOMAIN,
+} from './userStorageScope';
+
+export const RECOMMENDATION_STORAGE_KEY = LEGACY_RECOMMENDATION_STORAGE_KEY;
+export const TARGET_REPS_STORAGE_KEY = LEGACY_TARGET_REPS_STORAGE_KEY;
 export const DEFAULT_TARGET_REPS = 10;
 export const MIN_SAFE_TARGET_REPS = 1;
 export const MAX_SAFE_TARGET_REPS = 50;
@@ -34,7 +41,9 @@ export function loadTargetRepsPreference(
     return DEFAULT_TARGET_REPS;
   }
   try {
-    const raw = window.localStorage.getItem(TARGET_REPS_STORAGE_KEY);
+    const raw = window.localStorage.getItem(
+      resolveScopedStorageKey(USER_DATA_DOMAIN.targetReps),
+    );
     if (!raw) {
       return DEFAULT_TARGET_REPS;
     }
@@ -49,7 +58,7 @@ export function loadTargetRepsPreference(
 }
 
 /**
- * Persists an explicitly approved target repetition count under formos.target_reps.v1.
+ * Persists an explicitly approved target repetition count under user-scoped localStorage.
  * Rejects non-integer or out-of-bounds values without modifying stored data.
  */
 export function saveTargetRepsPreference(
@@ -64,7 +73,10 @@ export function saveTargetRepsPreference(
     return false;
   }
   try {
-    window.localStorage.setItem(TARGET_REPS_STORAGE_KEY, String(targetReps));
+    window.localStorage.setItem(
+      resolveScopedStorageKey(USER_DATA_DOMAIN.targetReps),
+      String(targetReps),
+    );
     return true;
   } catch {
     return false;
@@ -96,10 +108,16 @@ function sanitizeRecords(rawList: readonly unknown[]): StoredRecommendationRecor
  * Filters malformed/legacy entries on load and enforces the 100-record cap on write.
  */
 export class LocalStorageRecommendationAdapter implements RecommendationStorageAdapter {
-  private readonly key: string;
+  private readonly explicitKey: string | null;
 
-  constructor(key = RECOMMENDATION_STORAGE_KEY) {
-    this.key = key;
+  constructor(key?: string) {
+    this.explicitKey = key ?? null;
+  }
+
+  private getStorageKey(): string {
+    return (
+      this.explicitKey ?? resolveScopedStorageKey(USER_DATA_DOMAIN.recommendations)
+    );
   }
 
   loadRecords(): StoredRecommendationRecord[] {
@@ -107,7 +125,7 @@ export class LocalStorageRecommendationAdapter implements RecommendationStorageA
       return [];
     }
     try {
-      const raw = window.localStorage.getItem(this.key);
+      const raw = window.localStorage.getItem(this.getStorageKey());
       if (!raw) return [];
       const parsed = JSON.parse(raw) as unknown;
       if (!Array.isArray(parsed)) return [];
@@ -122,7 +140,7 @@ export class LocalStorageRecommendationAdapter implements RecommendationStorageA
       throw new Error('Browser localStorage is unavailable.');
     }
     const sanitized = sanitizeRecords(records).slice(0, MAX_RECOMMENDATION_RECORDS);
-    window.localStorage.setItem(this.key, JSON.stringify(sanitized));
+    window.localStorage.setItem(this.getStorageKey(), JSON.stringify(sanitized));
   }
 }
 

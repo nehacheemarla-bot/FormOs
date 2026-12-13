@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — AI Trainer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    @keyframes orbRingExpand {
+      0% { transform: scale(0.85); opacity: 0.7; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    @keyframes orbRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes orbWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    .orb-core-pulse { animation: orbBreathe 3.2s ease-in-out infinite; }
+    .orb-ring-1 { animation: orbRingExpand 2.2s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    .orb-ring-2 { animation: orbRingExpand 2.2s cubic-bezier(0.2, 0, 0, 1) 0.7s infinite; }
+    .orb-orbit { animation: orbRotate 5s linear infinite; }
+    .orb-wave-1 { animation: orbWave 0.75s ease-in-out infinite; }
+    .orb-wave-2 { animation: orbWave 0.75s ease-in-out 0.15s infinite; }
+    .orb-wave-3 { animation: orbWave 0.75s ease-in-out 0.3s infinite; }
+    .orb-wave-4 { animation: orbWave 0.75s ease-in-out 0.45s infinite; }
+    .orb-wave-5 { animation: orbWave 0.75s ease-in-out 0.6s infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse, .orb-ring-1, .orb-ring-2, .orb-orbit,
+      .orb-wave-1, .orb-wave-2, .orb-wave-3, .orb-wave-4, .orb-wave-5 {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden flex items-center justify-between px-xl py-lg border-b border-outline bg-surface-container-low">
+    <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+        <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+        <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+      </svg>
+      <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+    </a>
+    <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation" class="p-sm rounded-md border border-outline text-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+    </button>
+  </header>
+
+  <!-- Shared Desktop Sidebar Shell -->
+  <aside id="app-sidebar" class="hidden lg:flex lg:w-64 shrink-0 bg-surface-container-low border-r border-outline flex-col justify-between p-xl min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-2xl">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm px-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-headline-sm text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <nav aria-label="Application navigation" class="flex flex-col gap-xs">
+        <a href="../overview/HomeDashboard.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span>Overview</span>
+        </a>
+        <a href="AiTrainer.html" aria-current="page" class="flex items-center gap-md px-md py-md rounded-md bg-surface-container text-primary border border-outline font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+          <span>AI Trainer</span>
+        </a>
+        <a href="../workouts/WorkoutPlanner.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+          <span>Workouts</span>
+        </a>
+        <a href="../overview/HomeDashboard.html#weekly-activity" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+          <span>Progress</span>
+        </a>
+        <a href="../overview/HomeDashboard.html#performance-snapshot" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">emoji_events</span>
+          <span>Personal Records</span>
+        </a>
+        <a href="../overview/HomeDashboard.html#performance-snapshot" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          <span>History</span>
+        </a>
+        <a href="../overview/HomeDashboard.html#trainer-memory" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+          <span>Trainer Memory</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="p-md rounded-lg bg-surface border border-primary flex items-center gap-md">
+        <div class="w-xl h-xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+          <span class="w-sm h-sm rounded-full bg-primary"></span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Trainer active</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Session open</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-md pt-xl border-t border-outline-variant">
+      <div class="flex items-center gap-sm px-sm">
+        <span class="w-sm h-sm rounded-full bg-success shrink-0" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Connected · Vision ready</span>
+      </div>
+      <div class="flex items-center justify-between gap-sm p-sm rounded-lg bg-surface border border-outline">
+        <div class="flex items-center gap-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzZTrhx2Kk4tG2i50RVuklb92x3bb33byIq2ZA8IWZ2H8ZbF9qRwrL2yrApQAouD44gM0tPCpZN1A-MVWum_IPoOmVjC6mcczN-JgVt7WvHrtPvTY6-FCZKX3ggXvCX6ZcAdpDkTuUbRG19WOiuw284mYY-6-4vQKePl9duHDplUron7K0rn6bLMtRonwEgtMDumyrAk3--9mpgX5lo6h3vSLyGG_mw83ol7mu0Di1VtOGZhlb" alt="Dwarak" class="w-2xl h-2xl rounded-full object-cover">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Dwarak</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Strength focus</span>
+          </div>
+        </div>
+        <a href="#settings" aria-label="Open settings" class="p-xs text-on-surface-variant hover:text-on-surface rounded-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Immersive Conversational Canvas + Collapsible Context Rail -->
+  <div class="flex-1 min-w-0 flex flex-col xl:flex-row min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Center: Immersive Voice-First Trainer Space -->
+    <main class="flex-1 flex flex-col justify-between px-xl lg:px-3xl py-2xl max-w-4xl mx-auto w-full gap-2xl">
+
+      <!-- Top Bar: State Selector & Context Toggle -->
+      <div class="flex flex-wrap items-center justify-between gap-md pb-lg border-b border-outline">
+        <div class="flex items-center gap-sm">
+          <span id="trainer-state-dot" class="w-sm h-sm rounded-full bg-primary" aria-hidden="true"></span>
+          <span id="trainer-state-text" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Speaking · Responding to your request</span>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <div class="flex flex-wrap gap-xs" role="group" aria-label="Orb state preview">
+            <button type="button" data-state="listening" class="state-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">Listening</button>
+            <button type="button" data-state="thinking" class="state-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">Thinking</button>
+            <button type="button" data-state="speaking" class="state-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm">Speaking</button>
+            <button type="button" data-state="idle" class="state-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">Idle</button>
+            <button type="button" data-state="disconnected" class="state-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">Disconnected</button>
+            <button type="button" data-state="denied" class="state-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm">Mic denied</button>
+          </div>
+          <button type="button" id="toggle-context-btn" class="px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+            Context
+          </button>
+        </div>
+      </div>
+
+      <!-- Centerpiece: Large Animated FORMOS Orb + Natural Transcript + Workout Proposal -->
+      <div class="flex-1 flex flex-col items-center justify-center gap-2xl py-lg">
+
+        <!-- Large Animated FORMOS Intelligence Orb -->
+        <div class="relative w-52 h-52 flex items-center justify-center">
+          <svg viewBox="0 0 220 220" class="w-full h-full" aria-hidden="true">
+            <circle id="ai-ring-1" cx="110" cy="110" r="92" stroke="#C7F950" stroke-opacity="0.22" stroke-width="1.5" fill="none" class="hidden orb-ring-1" style="transform-box: fill-box; transform-origin: center;"></circle>
+            <circle id="ai-ring-2" cx="110" cy="110" r="76" stroke="#C7F950" stroke-opacity="0.38" stroke-width="1.5" fill="none" class="hidden orb-ring-2" style="transform-box: fill-box; transform-origin: center;"></circle>
+            <g id="ai-orbit" class="hidden orb-orbit" style="transform-box: fill-box; transform-origin: center;">
+              <circle cx="110" cy="110" r="72" stroke="#C7F950" stroke-width="2" stroke-dasharray="52 26 14 26" fill="none"></circle>
+              <circle cx="110" cy="38" r="4.5" fill="#C7F950"></circle>
+            </g>
+            <circle id="ai-core-bg" cx="110" cy="110" r="52" fill="#263500" stroke="#C7F950" stroke-width="2" class="orb-core-pulse" style="transform-box: fill-box; transform-origin: center;"></circle>
+            <circle id="ai-core-inner" cx="110" cy="110" r="38" fill="#C7F950" class="orb-core-pulse" style="transform-box: fill-box; transform-origin: center;"></circle>
+            <g id="ai-wave" class>
+              <rect x="86" y="96" width="5" height="28" rx="2.5" fill="#101110" class="orb-wave-1" style="transform-box: fill-box; transform-origin: center;"></rect>
+              <rect x="97" y="88" width="5" height="44" rx="2.5" fill="#101110" class="orb-wave-2" style="transform-box: fill-box; transform-origin: center;"></rect>
+              <rect x="108" y="80" width="5" height="60" rx="2.5" fill="#101110" class="orb-wave-3" style="transform-box: fill-box; transform-origin: center;"></rect>
+              <rect x="119" y="88" width="5" height="44" rx="2.5" fill="#101110" class="orb-wave-4" style="transform-box: fill-box; transform-origin: center;"></rect>
+              <rect x="130" y="96" width="5" height="28" rx="2.5" fill="#101110" class="orb-wave-5" style="transform-box: fill-box; transform-origin: center;"></rect>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Natural Conversational Transcript -->
+        <div class="w-full max-w-2xl flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Dwarak</span>
+            <p id="user-utterance" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+              &#34;I have only 15 minutes today. Can you plan a workout?&#34;
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">FORMOS</span>
+            <p id="trainer-utterance" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface text-pretty">
+              &#34;Of course. Based on your goals and available equipment, I&#39;ve prepared a short lower-body session.&#34;
+            </p>
+          </div>
+        </div>
+
+        <!-- Generated Workout Proposal Embedded in Conversation -->
+        <article id="workout-proposal-card" class="w-full max-w-2xl bg-surface-container-low border border-outline rounded-xl p-xl flex flex-col gap-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm pb-md border-b border-outline-variant">
+            <div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary block mb-xs">Proposed session</span>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Lower Body Strength</h2>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">15 min · Bodyweight</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block">Bodyweight Squat</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">3 sets × 12 reps</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block">Reverse Lunge</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">3 sets × 10 / side</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface block">Glute Bridge</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">3 sets × 15 reps</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-md pt-sm">
+            <div class="flex items-center gap-md">
+              <a href="../workouts/WorkoutPlanner.html" class="inline-flex items-center gap-sm px-xl py-md rounded-full bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span>Start workout</span>
+              </a>
+              <a href="../workouts/WorkoutPlanner.html" class="inline-flex items-center gap-sm px-lg py-md rounded-full bg-surface border border-outline text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+                <span>Modify workout</span>
+              </a>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">60s rest preset</span>
+          </div>
+        </article>
+
+        <!-- Voice-Controlled Navigation Examples -->
+        <div class="w-full max-w-2xl flex flex-wrap items-center gap-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted mr-xs">Voice commands:</span>
+          <a href="../workouts/WorkoutPlanner.html" class="px-md py-xs rounded-full bg-surface-container-low border border-outline hover:border-primary text-on-surface-variant hover:text-on-surface font-body text-body-sm transition-colors duration-state-change">
+            &#34;Start my workout&#34;
+          </a>
+          <a href="../overview/HomeDashboard.html#performance-snapshot" class="px-md py-xs rounded-full bg-surface-container-low border border-outline hover:border-primary text-on-surface-variant hover:text-on-surface font-body text-body-sm transition-colors duration-state-change">
+            &#34;Show my personal records&#34;
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Voice & Text Control Dock -->
+      <footer class="pt-lg border-t border-outline flex flex-col sm:flex-row items-center gap-md">
+        <div class="flex items-center gap-sm">
+          <button type="button" aria-label="Microphone" class="w-3xl h-3xl rounded-full bg-primary text-on-primary inline-flex items-center justify-center hover:opacity-90">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mic</span>
+          </button>
+          <button type="button" aria-label="Mute audio" class="w-3xl h-3xl rounded-full bg-surface-container border border-outline text-on-surface hover:bg-surface-container-high inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">volume_off</span>
+          </button>
+          <button type="button" aria-label="Stop speaking" class="w-3xl h-3xl rounded-full bg-surface-container border border-outline text-on-surface hover:bg-surface-container-high inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">stop</span>
+          </button>
+        </div>
+
+        <input type="text" placeholder="Reply by text instead..." class="flex-1 w-full px-lg py-md rounded-full bg-surface-container-low border border-outline text-on-surface placeholder-muted font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+
+        <a href="../overview/HomeDashboard.html" class="shrink-0 px-lg py-md rounded-full bg-surface-container border border-outline text-error hover:bg-surface-container-high font-label text-label-md transition-colors duration-state-change">
+          End conversation
+        </a>
+      </footer>
+    </main>
+
+    <!-- Collapsible Secondary Contextual Panel -->
+    <aside id="context-panel" class="xl:w-80 shrink-0 border-t xl:border-t-0 xl:border-l border-outline bg-surface-container-low p-xl flex flex-col gap-xl">
+      <div class="flex items-center justify-between">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Session context</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Live</span>
+      </div>
+
+      <div class="flex flex-col gap-md">
+        <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Current fitness goal</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Build functional strength</span>
+        </div>
+
+        <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Preferred duration</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums">15–35 minutes</span>
+        </div>
+
+        <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Relevant trainer memory</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Prefers 60s rest periods on lower-body sets. Left knee feels best after 2-minute ankle warm-up.
+          </p>
+        </div>
+
+        <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Current workout plan</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lower Body Strength</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">3 bodyweight exercises · 15 min</span>
+        </div>
+
+        <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Recent performance insight</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-success">
+            Bodyweight squat personal record reached 24 clean reps on Tuesday.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    (function () {
+      const stateCfg = {
+        listening: {
+          text: 'Listening · Speak naturally',
+          dot: 'bg-primary',
+          rings: true,
+          orbit: false,
+          wave: false,
+          core: '#C7F950',
+          bg: '#263500',
+          r: '24'
+        },
+        thinking: {
+          text: 'Thinking · Building your 15-minute session',
+          dot: 'bg-primary',
+          rings: false,
+          orbit: true,
+          wave: false,
+          core: '#C7F950',
+          bg: '#263500',
+          r: '24'
+        },
+        speaking: {
+          text: 'Speaking · Responding to your request',
+          dot: 'bg-primary',
+          rings: false,
+          orbit: false,
+          wave: true,
+          core: '#C7F950',
+          bg: '#263500',
+          r: '38'
+        },
+        idle: {
+          text: 'Idle · Ready when you are',
+          dot: 'bg-on-surface-variant',
+          rings: false,
+          orbit: false,
+          wave: false,
+          core: '#C7F950',
+          bg: '#263500',
+          r: '22'
+        },
+        disconnected: {
+          text: 'Disconnected · Check connection to resume',
+          dot: 'bg-muted',
+          rings: false,
+          orbit: false,
+          wave: false,
+          core: '#858985',
+          bg: '#171917',
+          r: '20'
+        },
+        denied: {
+          text: 'Microphone permission denied · Use text input below',
+          dot: 'bg-error',
+          rings: false,
+          orbit: false,
+          wave: false,
+          core: '#FF6464',
+          bg: '#1C1E1C',
+          r: '20'
+        }
+      };
+
+      const buttons = document.querySelectorAll('.state-btn');
+      const stateText = document.getElementById('trainer-state-text');
+      const stateDot = document.getElementById('trainer-state-dot');
+      const r1 = document.getElementById('ai-ring-1');
+      const r2 = document.getElementById('ai-ring-2');
+      const orbit = document.getElementById('ai-orbit');
+      const wave = document.getElementById('ai-wave');
+      const coreBg = document.getElementById('ai-core-bg');
+      const coreInner = document.getElementById('ai-core-inner');
+      const toggleCtx = document.getElementById('toggle-context-btn');
+      const ctxPanel = document.getElementById('context-panel');
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+
+      if (mobileBtn && sidebar) {
+        mobileBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      if (toggleCtx && ctxPanel) {
+        toggleCtx.addEventListener('click', function () {
+          ctxPanel.classList.toggle('hidden');
+        });
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-state');
+          const cfg = stateCfg[key];
+          if (!cfg) return;
+
+          stateText.textContent = cfg.text;
+          stateDot.className = 'w-sm h-sm rounded-full ' + cfg.dot;
+          r1.classList.toggle('hidden', !cfg.rings);
+          r2.classList.toggle('hidden', !cfg.rings);
+          orbit.classList.toggle('hidden', !cfg.orbit);
+          wave.classList.toggle('hidden', !cfg.wave);
+          coreBg.setAttribute('stroke', cfg.core);
+          coreBg.setAttribute('fill', cfg.bg);
+          coreInner.setAttribute('fill', cfg.core);
+          coreInner.setAttribute('r', cfg.r);
+
+          buttons.forEach(function (b) {
+            b.className = 'state-btn px-md py-xs rounded-full border border-outline bg-surface text-on-surface-variant font-label text-label-sm';
+          });
+          btn.className = 'state-btn px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PoseLandmarker } from '@mediapipe/tasks-vision';
 import type { PoseFrame } from '../../types/contracts';
 import type { CameraStatus } from '../camera/cameraLifecycle';
@@ -76,7 +76,12 @@ export function usePoseTracking(options: UsePoseTrackingOptions) {
   const lastTrackingStatusRef = useRef<PoseTelemetrySnapshot['trackingStatus']>('idle');
   const perfTrackerRef = useRef(new RollingPerformanceTracker(20));
 
-  // Acquire PoseLandmarker once per mounted lifecycle; dispose via ref-count on unmount.
+  const [modelRetrySeq, setModelRetrySeq] = useState(0);
+  const retryModelLoad = useCallback(() => {
+    setModelRetrySeq((n) => n + 1);
+  }, []);
+
+  // Acquire PoseLandmarker once per mounted lifecycle (or explicit retry); dispose via ref-count on unmount.
   useEffect(() => {
     let cancelled = false;
     callbacksRef.current.onModelStatusChange('loading', null);
@@ -118,7 +123,7 @@ export function usePoseTracking(options: UsePoseTrackingOptions) {
       landmarkerRef.current = null;
       lease.release();
     };
-  }, []);
+  }, [modelRetrySeq]);
 
   // Run rAF pose detection only while cameraStatus === 'active'.
   useEffect(() => {
@@ -148,7 +153,7 @@ export function usePoseTracking(options: UsePoseTrackingOptions) {
       const canvas = canvasRef.current;
       const landmarker = landmarkerRef.current;
 
-      if (video && canvas && landmarker && video.readyState >= 2 && !isInferringRef.current) {
+      if (video && landmarker && video.readyState >= 2 && !isInferringRef.current) {
         if (video.currentTime !== lastVideoTimeRef.current) {
           lastVideoTimeRef.current = video.currentTime;
           isInferringRef.current = true;
@@ -165,9 +170,11 @@ export function usePoseTracking(options: UsePoseTrackingOptions) {
             const perf = perfTrackerRef.current.record(timestampMs, t1 - t0);
             const primaryLandmarks = result.landmarks[0];
 
-            renderPoseOverlay(canvas, video, primaryLandmarks, {
-              mirrored: mirroredRef.current,
-            });
+            if (canvas) {
+              renderPoseOverlay(canvas, video, primaryLandmarks, {
+                mirrored: mirroredRef.current,
+              });
+            }
 
             const snapshot = evaluatePoseTelemetry({
               allPoses: result.landmarks,
@@ -234,4 +241,6 @@ export function usePoseTracking(options: UsePoseTrackingOptions) {
       perfTrackerRef.current.reset();
     };
   }, [cameraStatus, canvasRef, videoRef]);
+
+  return { retryModelLoad };
 }

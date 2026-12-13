@@ -14,13 +14,36 @@ export interface VoiceCoachingLifecycleState {
   voiceStatus: VoiceConnectionState;
 }
 
+export type SpokenDeliveryLifecycle =
+  | 'queued'
+  | 'playing'
+  | 'completed'
+  | 'interrupted'
+  | 'failed'
+  | 'disabled';
+
+export type SpokenDeliveryProvider = 'gemini_live' | 'browser_speech_synthesis' | 'visual_only';
+
 export interface VoiceCoachingDispatcherOptions {
   maxQueueSize?: number;
   minSpeechGapMs?: number;
   cooldownsMs?: Partial<Record<CoachingEventType, number>>;
   sendCue: (cue: ClientCoachingCue) => boolean;
+  speakFallback?: (
+    event: CoachingDecisionEvent,
+    callbacks: {
+      onStart: () => void;
+      onComplete: () => void;
+      onError: () => void;
+    },
+  ) => boolean;
   interruptPlayback?: () => void;
   onDelivered?: (event: CoachingDecisionEvent) => void;
+  onDeliveryLifecycle?: (
+    eventId: string,
+    status: SpokenDeliveryLifecycle,
+    provider: SpokenDeliveryProvider,
+  ) => void;
   onDiagnostic?: (level: 'info' | 'warn' | 'error', message: string) => void;
   now?: () => number;
 }
@@ -95,8 +118,10 @@ export class VoiceCoachingDispatcher {
   private readonly minSpeechGapMs: number;
   private readonly cooldownsMs: Record<CoachingEventType, number>;
   private readonly sendCue: (cue: ClientCoachingCue) => boolean;
+  private readonly speakFallback?: VoiceCoachingDispatcherOptions['speakFallback'];
   private readonly interruptPlayback?: () => void;
   private readonly onDelivered?: (event: CoachingDecisionEvent) => void;
+  private readonly onDeliveryLifecycle?: VoiceCoachingDispatcherOptions['onDeliveryLifecycle'];
   private readonly onDiagnostic?: (level: 'info' | 'warn' | 'error', message: string) => void;
   private readonly now: () => number;
 
@@ -120,8 +145,10 @@ export class VoiceCoachingDispatcher {
     this.minSpeechGapMs = Math.max(0, options.minSpeechGapMs ?? 2000);
     this.cooldownsMs = { ...DEFAULT_DELIVERY_COOLDOWNS_MS, ...options.cooldownsMs };
     this.sendCue = options.sendCue;
+    this.speakFallback = options.speakFallback;
     this.interruptPlayback = options.interruptPlayback;
     this.onDelivered = options.onDelivered;
+    this.onDeliveryLifecycle = options.onDeliveryLifecycle;
     this.onDiagnostic = options.onDiagnostic;
     this.now = options.now ?? (() => Date.now());
   }
@@ -148,17 +175,23 @@ export class VoiceCoachingDispatcher {
     this.currentlySpeakingRank = null;
   }
 
-  private isDeliveryAllowed(): boolean {
-    const { sessionId, workoutStatus, spokenCoachingEnabled, voiceStatus } = this.lifecycle;
-    const voiceConnected =
+  private isGeminiVoiceConnected(): boolean {
+    const { voiceStatus } = this.lifecycle;
+    return (
       voiceStatus === 'connected' ||
       voiceStatus === 'listening' ||
-      voiceStatus === 'speaking';
+      voiceStatus === 'speaking'
+    );
+  }
+
+  private isDeliveryAllowed(): boolean {
+    const { sessionId, workoutStatus, spokenCoachingEnabled } = this.lifecycle;
+    const canSpeak = this.isGeminiVoiceConnected() || Boolean(this.speakFallback);
     return (
       spokenCoachingEnabled &&
       workoutStatus === 'active' &&
       sessionId !== null &&
-      voiceConnected
+      canSpeak
     );
   }
 
@@ -185,7 +218,7 @@ export class VoiceCoachingDispatcher {
       !merged.spokenCoachingEnabled ||
       merged.workoutStatus !== 'active' ||
       merged.sessionId === null ||
-      voiceDisconnectedOrBusy
+      (voiceDisconnectedOrBusy && !this.speakFallback)
     ) {
       this.clearQueue();
       this.currentlySpeakingRank = null;
@@ -234,6 +267,9 @@ export class VoiceCoachingDispatcher {
     }
 
     if (!this.isDeliveryAllowed()) {
+      if (!this.lifecycle.spokenCoachingEnabled && isValidCoachingEvent(rawEvent)) {
+        this.onDeliveryLifecycle?.(rawEvent.id, 'disabled', 'visual_only');
+      }
       return false;
     }
 
@@ -312,13 +348,37 @@ export class VoiceCoachingDispatcher {
     };
 
     try {
-      const ok = this.sendCue(cue);
-      if (!ok) {
-        this.onDiagnostic?.('warn', `Failed to send coaching cue "${head.type}" to Gemini session.`);
-        return false;
+      if (this.isGeminiVoiceConnected()) {
+        const ok = this.sendCue(cue);
+        if (!ok) {
+          this.onDeliveryLifecycle?.(head.id, 'failed', 'gemini_live');
+          this.onDiagnostic?.('warn', `Failed to send coaching cue "${head.type}" to Gemini session.`);
+          return false;
+        }
+        this.onDeliveryLifecycle?.(head.id, 'queued', 'gemini_live');
+      } else if (this.speakFallback) {
+        this.onDeliveryLifecycle?.(head.id, 'queued', 'browser_speech_synthesis');
+        const started = this.speakFallback(head, {
+          onStart: () => {
+            this.onDeliveryLifecycle?.(head.id, 'playing', 'browser_speech_synthesis');
+          },
+          onComplete: () => {
+            this.currentlySpeakingRank = null;
+            this.onDeliveryLifecycle?.(head.id, 'completed', 'browser_speech_synthesis');
+          },
+          onError: () => {
+            this.currentlySpeakingRank = null;
+            this.onDeliveryLifecycle?.(head.id, 'failed', 'browser_speech_synthesis');
+          },
+        });
+        if (!started) {
+          this.onDeliveryLifecycle?.(head.id, 'disabled', 'visual_only');
+          return false;
+        }
       }
     } catch (error) {
       const detail = error instanceof Error ? error.message : 'Unknown send error';
+      this.onDeliveryLifecycle?.(head.id, 'failed', 'visual_only');
       this.onDiagnostic?.('warn', `Voice coaching delivery error: ${detail}`);
       return false;
     }

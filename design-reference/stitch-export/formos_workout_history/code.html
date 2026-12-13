@@ -1,0 +1,495 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Workout History</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .orb-core-pulse { animation: orbBreathe 3s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden flex items-center justify-between px-xl py-lg border-b border-outline bg-surface-container-low">
+    <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+        <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+        <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+      </svg>
+      <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+    </a>
+    <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation" class="p-sm rounded-md border border-outline text-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+    </button>
+  </header>
+
+  <!-- Shared Desktop Sidebar Shell -->
+  <aside id="app-sidebar" class="hidden lg:flex lg:w-64 shrink-0 bg-surface-container-low border-r border-outline flex-col justify-between p-xl min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-2xl">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm px-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-headline-sm text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <nav aria-label="Application navigation" class="flex flex-col gap-xs">
+        <a href="../overview/HomeDashboard.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span>Overview</span>
+        </a>
+        <a href="../trainer/AiTrainer.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+          <span>AI Trainer</span>
+        </a>
+        <a href="../workouts/WorkoutPlanner.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+          <span>Workouts</span>
+        </a>
+        <a href="../progress/ProgressAnalytics.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+          <span>Progress</span>
+        </a>
+        <a href="../records/PersonalRecords.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">emoji_events</span>
+          <span>Personal Records</span>
+        </a>
+        <a href="WorkoutHistory.html" aria-current="page" class="flex items-center gap-md px-md py-md rounded-md bg-surface-container text-primary border border-outline font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          <span>History</span>
+        </a>
+        <a href="../memory/TrainerMemory.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+          <span>Trainer Memory</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <a href="../trainer/AiTrainer.html" class="p-md rounded-lg bg-surface border border-outline hover:border-primary flex items-center gap-md transition-colors duration-state-change">
+        <div class="w-xl h-xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+          <span class="w-sm h-sm rounded-full bg-primary"></span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Talk to trainer</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Voice ready</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="flex flex-col gap-md pt-xl border-t border-outline-variant">
+      <div class="flex items-center gap-sm px-sm">
+        <span class="w-sm h-sm rounded-full bg-success shrink-0" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Connected · Vision ready</span>
+      </div>
+      <div class="flex items-center justify-between gap-sm p-sm rounded-lg bg-surface border border-outline">
+        <div class="flex items-center gap-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzZTrhx2Kk4tG2i50RVuklb92x3bb33byIq2ZA8IWZ2H8ZbF9qRwrL2yrApQAouD44gM0tPCpZN1A-MVWum_IPoOmVjC6mcczN-JgVt7WvHrtPvTY6-FCZKX3ggXvCX6ZcAdpDkTuUbRG19WOiuw284mYY-6-4vQKePl9duHDplUron7K0rn6bLMtRonwEgtMDumyrAk3--9mpgX5lo6h3vSLyGG_mw83ol7mu0Di1VtOGZhlb" alt="Dwarak" class="w-2xl h-2xl rounded-full object-cover">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Dwarak</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Strength focus</span>
+          </div>
+        </div>
+        <a href="#settings" aria-label="Open settings" class="p-xs text-on-surface-variant hover:text-on-surface rounded-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workout History Workspace -->
+  <main class="flex-1 min-w-0 px-xl lg:px-3xl py-2xl lg:py-3xl max-w-6xl mx-auto w-full flex flex-col gap-2xl">
+
+    <!-- Header & Filters -->
+    <header class="flex flex-col gap-xl pb-xl border-b border-outline">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-xl">
+        <div class="flex flex-col gap-sm max-w-2xl">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Workout history</span>
+          <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface text-balance">
+            Every session counts.
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">
+            Revisit your workouts, achievements, and coaching journey.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <button type="button" id="compare-toggle-btn" class="px-lg py-md rounded-full bg-surface-container-low border border-outline text-on-surface hover:border-primary font-label text-label-md">
+            Compare sessions
+          </button>
+          <a href="../trainer/AiTrainer.html" class="inline-flex items-center gap-sm px-xl py-md rounded-full bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">mic</span>
+            <span>Ask history</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-sm flex-1 min-w-0">
+          <input type="search" placeholder="Search workouts or exercises..." class="w-full sm:w-72 px-lg py-sm rounded-full bg-surface-container-low border border-outline text-on-surface placeholder-muted font-body text-body-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          <button type="button" class="px-md py-xs rounded-full border border-primary bg-primary-container text-primary font-label text-label-sm">All sessions</button>
+          <button type="button" class="px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">Auto tracked</button>
+          <button type="button" class="px-md py-xs rounded-full border border-outline bg-surface-container-low text-on-surface-variant font-label text-label-sm">With PRs</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Session List (Left 7 cols) + Contextual Detail / Comparison Preview (Right 5 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+
+      <!-- Chronological Session Feed -->
+      <div class="lg:col-span-7 flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface">December 2026</span>
+          <span class="font-label text-label-sm text-muted">12 total sessions</span>
+        </div>
+
+        <!-- Session 1 (Selected) -->
+        <button type="button" data-session="dec10" class="hist-row text-left bg-surface-container border border-primary rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-title-lg text-on-surface">Lower Body Strength</h2>
+              <span class="px-sm py-xs rounded-full bg-primary-container text-primary font-label text-label-sm">PR</span>
+              <span class="px-sm py-xs rounded-full bg-surface border border-outline text-success font-label text-label-sm">Verified</span>
+            </div>
+            <span class="font-metric text-title-md text-on-surface tabular-nums">15:24</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant">Thu, Dec 10 · 6:45 PM · 8 sets · 94 reps (Auto + manual) · Completed</span>
+        </button>
+
+        <!-- Session 2 -->
+        <button type="button" data-session="dec08" class="hist-row text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-title-lg text-on-surface">Lower Body Strength</h2>
+              <span class="px-sm py-xs rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-sm">Auto + manual</span>
+            </div>
+            <span class="font-metric text-title-md text-on-surface tabular-nums">14:50</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant">Tue, Dec 08 · 7:10 PM · 9 sets · 89 reps · Completed</span>
+        </button>
+
+        <!-- Session 3 (Ended Early — Non-judgmental) -->
+        <button type="button" data-session="dec06" class="hist-row text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-title-lg text-on-surface">Mobility &amp; Core</h2>
+              <span class="px-sm py-xs rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-sm">Ended early</span>
+            </div>
+            <span class="font-metric text-title-md text-on-surface tabular-nums">11:15</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant">Sun, Dec 06 · 5:30 PM · 6 sets · 74 reps · Manual</span>
+        </button>
+
+        <!-- Session 4 -->
+        <button type="button" data-session="dec04" class="hist-row text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-title-lg text-on-surface">Lower Body Strength</h2>
+              <span class="px-sm py-xs rounded-full bg-primary-container text-primary font-label text-label-sm">PR</span>
+            </div>
+            <span class="font-metric text-title-md text-on-surface tabular-nums">15:05</span>
+          </div>
+          <span class="font-body text-body-sm text-on-surface-variant">Wed, Dec 04 · 6:50 PM · 9 sets · 86 reps · Completed</span>
+        </button>
+      </div>
+
+      <!-- Right 5 cols: Contextual Session Detail Preview & Compare Panel -->
+      <aside class="lg:col-span-5 flex flex-col gap-xl">
+
+        <!-- Session Detail Preview -->
+        <div id="session-detail-panel" class="bg-surface-container-low border border-outline rounded-xl p-2xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between pb-md border-b border-outline-variant">
+            <div>
+              <span class="font-label text-label-sm text-primary block">Session detail</span>
+              <h3 id="det-title" class="font-headline text-headline-sm text-on-surface">Lower Body Strength</h3>
+              <span id="det-date" class="font-body text-body-sm text-on-surface-variant">Thu, Dec 10 · 6:45 PM</span>
+            </div>
+            <span id="det-dur" class="font-metric text-metric-md text-on-surface tabular-nums">15:24</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-md">
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="font-label text-label-sm text-muted block">Repetitions</span>
+              <span id="det-reps" class="font-metric text-title-lg text-on-surface tabular-nums">94 total</span>
+              <span id="det-split" class="font-body text-body-sm text-primary block">32 auto · 62 manual</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline">
+              <span class="font-label text-label-sm text-muted block">Avg squat tempo</span>
+              <span id="det-tempo" class="font-metric text-title-lg text-on-surface tabular-nums">2.6s</span>
+              <span class="font-body text-body-sm text-success block">0.2s spread</span>
+            </div>
+          </div>
+
+          <div class="p-md rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-muted">Coaching &amp; adaptation notes</span>
+            <p id="det-notes" class="font-body text-body-sm text-on-surface-variant">
+              Squat tempo stabilized after pacing cue. Set 03 adjusted from 12 to 8 reps with 60s rest. New Squat PR: 14 reps.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-sm pt-sm">
+            <a href="../completion/WorkoutCompletionReport.html" class="px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-md">Open full report</a>
+            <button type="button" id="del-session-btn" class="px-md py-sm rounded-full border border-outline text-error hover:bg-surface font-label text-label-sm">Delete session</button>
+          </div>
+        </div>
+
+        <!-- Compatible Session Comparison Panel (Hidden unless toggled) -->
+        <div id="compare-panel" class="hidden bg-surface-container-low border border-primary rounded-xl p-2xl flex flex-col gap-lg">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-primary">Session comparison</span>
+            <span class="font-label text-label-sm text-muted">Dec 08 vs Dec 10</span>
+          </div>
+          <div class="flex flex-col gap-sm font-body text-body-sm">
+            <div class="flex items-center justify-between p-sm rounded-md bg-surface border border-outline">
+              <span class="text-on-surface-variant">Total repetitions</span>
+              <span class="font-metric text-on-surface tabular-nums">89 → <strong class="text-primary">94</strong></span>
+            </div>
+            <div class="flex items-center justify-between p-sm rounded-md bg-surface border border-outline">
+              <span class="text-on-surface-variant">Avg squat tempo</span>
+              <span class="font-metric text-on-surface tabular-nums">2.9s → <strong class="text-primary">2.6s</strong></span>
+            </div>
+            <div class="flex items-center justify-between p-sm rounded-md bg-surface border border-outline">
+              <span class="text-on-surface-variant">Tempo variability</span>
+              <span class="font-metric text-on-surface tabular-nums">1.1s → <strong class="text-success">0.2s</strong></span>
+            </div>
+            <div class="flex items-center justify-between p-sm rounded-md bg-surface border border-outline">
+              <span class="text-on-surface-variant">Rest interval</span>
+              <span class="font-metric text-on-surface tabular-nums">30s → 60s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Trainer Orb -->
+        <div class="bg-surface-container-low border border-outline rounded-xl p-xl flex items-center gap-md">
+          <div class="w-2xl h-2xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+            <div class="w-md h-md rounded-full bg-primary orb-core-pulse"></div>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Ask FORMOS: <span class="text-on-surface">&#34;Compare my last two squat sessions&#34;</span> or <span class="text-on-surface">&#34;What did I train on Tuesday?&#34;</span>
+          </p>
+        </div>
+
+      </aside>
+    </section>
+
+  </main>
+
+  <!-- Delete Session Confirmation Modal -->
+  <div id="hist-del-modal" class="hidden fixed inset-0 z-50 bg-surface/80 flex items-center justify-center p-xl" role="dialog" aria-modal="true">
+    <div class="bg-surface-container border border-outline rounded-xl p-2xl max-w-md w-full flex flex-col gap-lg">
+      <h2 class="font-headline text-headline-sm text-on-surface">Delete workout session?</h2>
+      <p class="font-body text-body-md text-on-surface-variant">
+        Deleting this session removes it from your history and may update your total repetitions and personal records. Your Trainer Memory preferences remain separate.
+      </p>
+      <div class="flex items-center justify-end gap-md pt-sm">
+        <button type="button" id="cancel-hist-del" class="px-lg py-md rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Cancel</button>
+        <button type="button" id="confirm-hist-del" class="px-xl py-md rounded-full bg-error text-on-error font-label text-label-md">Delete session</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      if (mobileBtn && sidebar) {
+        mobileBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      const sessions = {
+        dec10: {
+          title: 'Lower Body Strength',
+          date: 'Thu, Dec 10 · 6:45 PM',
+          dur: '15:24',
+          reps: '94 total',
+          split: '32 auto · 62 manual',
+          tempo: '2.6s',
+          notes: 'Squat tempo stabilized after pacing cue. Set 03 adjusted from 12 to 8 reps with 60s rest. New Squat PR: 14 reps.'
+        },
+        dec08: {
+          title: 'Lower Body Strength',
+          date: 'Tue, Dec 08 · 7:10 PM',
+          dur: '14:50',
+          reps: '89 total',
+          split: '30 auto · 59 manual',
+          tempo: '2.9s',
+          notes: 'Completed all 9 planned sets with 30s rest intervals.'
+        },
+        dec06: {
+          title: 'Mobility & Core',
+          date: 'Sun, Dec 06 · 5:30 PM',
+          dur: '11:15',
+          reps: '74 total',
+          split: 'Manual tracking',
+          tempo: '--',
+          notes: 'Ended early after 6 sets; good thoracic mobility work.'
+        },
+        dec04: {
+          title: 'Lower Body Strength',
+          date: 'Wed, Dec 04 · 6:50 PM',
+          dur: '15:05',
+          reps: '86 total',
+          split: '28 auto · 58 manual',
+          tempo: '2.8s',
+          notes: 'Reached 12-rep Bodyweight Squat personal record.'
+        }
+      };
+
+      const rows = document.querySelectorAll('.hist-row');
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          const s = sessions[row.getAttribute('data-session')];
+          if (!s) return;
+          document.getElementById('det-title').textContent = s.title;
+          document.getElementById('det-date').textContent = s.date;
+          document.getElementById('det-dur').textContent = s.dur;
+          document.getElementById('det-reps').textContent = s.reps;
+          document.getElementById('det-split').textContent = s.split;
+          document.getElementById('det-tempo').textContent = s.tempo;
+          document.getElementById('det-notes').textContent = s.notes;
+
+          rows.forEach(function (r) {
+            r.className = 'hist-row text-left bg-surface-container-low border border-outline hover:bg-surface-container rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change';
+          });
+          row.className = 'hist-row text-left bg-surface-container border border-primary rounded-xl p-xl flex flex-col gap-sm transition-colors duration-state-change';
+        });
+      });
+
+      document.getElementById('compare-toggle-btn').addEventListener('click', function () {
+        document.getElementById('compare-panel').classList.toggle('hidden');
+      });
+
+      const delModal = document.getElementById('hist-del-modal');
+      document.getElementById('del-session-btn').addEventListener('click', function () { delModal.classList.remove('hidden'); });
+      document.getElementById('cancel-hist-del').addEventListener('click', function () { delModal.classList.add('hidden'); });
+      document.getElementById('confirm-hist-del').addEventListener('click', function () { delModal.classList.add('hidden'); });
+    })();
+  </script>
+
+
+</body></html>

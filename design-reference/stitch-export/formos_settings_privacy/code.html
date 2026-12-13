@@ -1,0 +1,590 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>formos. — Settings &amp; Privacy</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C7F950',
+        'on-primary': '#101110',
+        'primary-container': '#263500',
+        'on-primary-container': '#D8FF7F',
+        'surface': '#101110',
+        'surface-container-low': '#171917',
+        'surface-container': '#1C1E1C',
+        'surface-container-high': '#232623',
+        'on-surface': '#F5F5F5',
+        'on-surface-variant': '#A3A7A0',
+        'muted': '#858985',
+        'outline': '#2C302C',
+        'outline-variant': '#222522',
+        'success': '#56D69A',
+        'on-success': '#101110',
+        'warning': '#F5B84B',
+        'on-warning': '#101110',
+        'error': '#FF6464',
+        'on-error': '#101110',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'metric': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '500' }],
+        'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'metric-xl': ['48px', { lineHeight: '52px', letterSpacing: '-1px', fontWeight: '600' }],
+        'metric-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'metric-md': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'orb-pulse': '2400ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orb-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orb-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .orb-core-pulse { animation: orbBreathe 3s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .orb-core-pulse { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden flex items-center justify-between px-xl py-lg border-b border-outline bg-surface-container-low">
+    <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+        <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+        <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+      </svg>
+      <span class="font-display text-title-lg text-on-surface tracking-tight">formos.</span>
+    </a>
+    <button type="button" id="mobile-menu-btn" aria-label="Toggle navigation" class="p-sm rounded-md border border-outline text-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+    </button>
+  </header>
+
+  <!-- Shared Consumer Desktop Sidebar Shell (NO Technical Diagnostics in main consumer nav) -->
+  <aside id="app-sidebar" class="hidden lg:flex lg:w-64 shrink-0 bg-surface-container-low border-r border-outline flex-col justify-between p-xl min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-2xl">
+      <a href="../overview/HomeDashboard.html" class="inline-flex items-center gap-sm px-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M6 21C6 13.268 11.268 7 19 7" stroke="#C7F950" stroke-width="2.2" stroke-linecap="round"></path>
+          <path d="M11 21C11 15.477 14.477 12 20 12" stroke="#F5F5F5" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="20.5" cy="7.5" r="2.2" fill="#C7F950"></circle>
+        </svg>
+        <span class="font-display text-headline-sm text-on-surface tracking-tight">formos.</span>
+      </a>
+
+      <nav aria-label="Application navigation" class="flex flex-col gap-xs">
+        <a href="../overview/HomeDashboard.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+          <span>Overview</span>
+        </a>
+        <a href="../trainer/AiTrainer.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+          <span>AI Trainer</span>
+        </a>
+        <a href="../workouts/WorkoutPlanner.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">fitness_center</span>
+          <span>Workouts</span>
+        </a>
+        <a href="../progress/ProgressAnalytics.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitoring</span>
+          <span>Progress</span>
+        </a>
+        <a href="../records/PersonalRecords.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">emoji_events</span>
+          <span>Personal Records</span>
+        </a>
+        <a href="../history/WorkoutHistory.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+          <span>History</span>
+        </a>
+        <a href="../memory/TrainerMemory.html" class="flex items-center gap-md px-md py-md rounded-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">psychology</span>
+          <span>Trainer Memory</span>
+        </a>
+        <a href="SettingsPrivacy.html" aria-current="page" class="flex items-center gap-md px-md py-md rounded-md bg-surface-container text-primary border border-outline font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <a href="../trainer/AiTrainer.html" class="p-md rounded-lg bg-surface border border-outline hover:border-primary flex items-center gap-md transition-colors duration-state-change">
+        <div class="w-xl h-xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+          <span class="w-sm h-sm rounded-full bg-primary"></span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Talk to trainer</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Voice ready</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="flex flex-col gap-md pt-xl border-t border-outline-variant">
+      <div class="flex items-center gap-sm px-sm">
+        <span class="w-sm h-sm rounded-full bg-success shrink-0" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Connected · Vision ready</span>
+      </div>
+      <div class="flex items-center justify-between gap-sm p-sm rounded-lg bg-surface border border-outline">
+        <div class="flex items-center gap-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzZTrhx2Kk4tG2i50RVuklb92x3bb33byIq2ZA8IWZ2H8ZbF9qRwrL2yrApQAouD44gM0tPCpZN1A-MVWum_IPoOmVjC6mcczN-JgVt7WvHrtPvTY6-FCZKX3ggXvCX6ZcAdpDkTuUbRG19WOiuw284mYY-6-4vQKePl9duHDplUron7K0rn6bLMtRonwEgtMDumyrAk3--9mpgX5lo6h3vSLyGG_mw83ol7mu0Di1VtOGZhlb" alt="Dwarak" class="w-2xl h-2xl rounded-full object-cover">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Dwarak</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Strength focus</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Settings Workspace -->
+  <main class="flex-1 min-w-0 px-xl lg:px-3xl py-2xl lg:py-3xl max-w-6xl mx-auto w-full flex flex-col gap-2xl">
+
+    <header class="pb-xl border-b border-outline flex flex-col sm:flex-row sm:items-end justify-between gap-lg">
+      <div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-primary block mb-xs">Settings &amp; privacy</span>
+        <h1 data-design-text-token="display-md" class="font-display text-display-md-mobile lg:text-display-md text-on-surface">Preferences &amp; control</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Configure your trainer voice, camera, accessibility, and stored data.</p>
+      </div>
+      <span id="settings-save-toast" class="hidden px-lg py-xs rounded-full bg-primary-container border border-primary text-primary font-label text-label-sm">Changes saved</span>
+    </header>
+
+    <!-- Two-Column Settings Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+
+      <!-- Left: Secondary Settings Navigation (10 Categories) -->
+      <nav aria-label="Settings categories" class="lg:col-span-4 bg-surface-container-low border border-outline rounded-xl p-md flex flex-col gap-xs">
+        <button type="button" data-tab="profile" class="set-tab text-left px-lg py-md rounded-lg bg-surface-container text-primary font-label text-label-md">My Profile</button>
+        <button type="button" data-tab="training" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">Training Preferences</button>
+        <button type="button" data-tab="voice" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">AI Trainer &amp; Voice</button>
+        <button type="button" data-tab="devices" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">Camera &amp; Microphone</button>
+        <button type="button" data-tab="memory" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">Memory &amp; Personalization</button>
+        <button type="button" data-tab="accessibility" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">Accessibility</button>
+        <button type="button" data-tab="notifications" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">Notifications</button>
+        <button type="button" data-tab="privacy" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">Privacy &amp; Data</button>
+        <button type="button" data-tab="account" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">Account</button>
+        <button type="button" data-tab="about" class="set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md">About FORMOS</button>
+      </nav>
+
+      <!-- Right: Focused Settings Panel -->
+      <section class="lg:col-span-8 bg-surface-container-low border border-outline rounded-xl p-2xl">
+
+        <!-- 1. My Profile -->
+        <div id="tab-profile" class="set-panel flex flex-col gap-xl">
+          <div class="flex items-center justify-between pb-lg border-b border-outline">
+            <div class="flex items-center gap-lg">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAzZTrhx2Kk4tG2i50RVuklb92x3bb33byIq2ZA8IWZ2H8ZbF9qRwrL2yrApQAouD44gM0tPCpZN1A-MVWum_IPoOmVjC6mcczN-JgVt7WvHrtPvTY6-FCZKX3ggXvCX6ZcAdpDkTuUbRG19WOiuw284mYY-6-4vQKePl9duHDplUron7K0rn6bLMtRonwEgtMDumyrAk3--9mpgX5lo6h3vSLyGG_mw83ol7mu0Di1VtOGZhlb" alt="Dwarak" class="w-4xl h-4xl rounded-full object-cover border border-outline">
+              <div>
+                <h2 class="font-headline text-headline-sm text-on-surface">My Profile</h2>
+                <span class="font-body text-body-sm text-on-surface-variant">Shared across your workouts and Trainer Memory</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Display name</span>
+              <input type="text" value="Dwarak" class="px-lg py-md rounded-md bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Email address</span>
+              <input type="email" value="dwarak@formos.app" class="px-lg py-md rounded-md bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Experience level</span>
+              <select class="px-lg py-md rounded-md bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <option selected>Beginner</option>
+                <option>Consistent</option>
+                <option>Experienced</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Primary fitness goal</span>
+              <select class="px-lg py-md rounded-md bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <option selected>Build functional strength</option>
+                <option>Improve mobility &amp; posture</option>
+                <option>Boost daily conditioning</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Training environment</span>
+              <input type="text" value="Home living space" class="px-lg py-md rounded-md bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-on-surface">Available equipment</span>
+              <input type="text" value="Bodyweight only" class="px-lg py-md rounded-md bg-surface border border-outline text-on-surface font-body text-body-md focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </label>
+          </div>
+
+          <div class="flex items-center justify-end gap-md pt-md border-t border-outline-variant">
+            <button type="button" class="px-lg py-sm rounded-full bg-surface border border-outline text-on-surface-variant font-label text-label-md">Cancel</button>
+            <button type="button" class="save-settings-btn px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-md">Save profile</button>
+          </div>
+        </div>
+
+        <!-- 2. Training Preferences -->
+        <div id="tab-training" class="set-panel hidden flex flex-col gap-xl">
+          <div class="pb-lg border-b border-outline">
+            <h2 class="font-headline text-headline-sm text-on-surface">Training Preferences</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Synced with Trainer Memory and used to shape future Workout Planner proposals.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+            <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-muted">Preferred workout duration</span>
+              <span class="font-metric text-title-lg text-on-surface tabular-nums">15 minutes</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Shapes session exercise count</span>
+            </div>
+            <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-muted">Preferred rest duration</span>
+              <span class="font-metric text-title-lg text-primary tabular-nums">60 seconds</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Applied between lower-body sets</span>
+            </div>
+            <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-muted">Available equipment</span>
+              <span class="font-title text-title-md text-on-surface">Bodyweight only</span>
+            </div>
+            <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-muted">Coaching style</span>
+              <span class="font-title text-title-md text-on-surface">Concise · Between reps</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-md border-t border-outline-variant">
+            <a href="../workouts/WorkoutPlanner.html" class="font-label text-label-md text-primary hover:underline">Open Workout Planner →</a>
+            <button type="button" class="save-settings-btn px-xl py-sm rounded-full bg-primary text-on-primary font-label text-label-md">Save preferences</button>
+          </div>
+        </div>
+
+        <!-- 3. AI Trainer & Voice -->
+        <div id="tab-voice" class="set-panel hidden flex flex-col gap-xl">
+          <div class="flex items-center justify-between pb-lg border-b border-outline">
+            <div>
+              <h2 class="font-headline text-headline-sm text-on-surface">AI Trainer &amp; Voice</h2>
+              <span class="font-body text-body-sm text-on-surface-variant">Configure voice output, captions, and manual microphone activation.</span>
+            </div>
+            <span class="px-md py-xs rounded-full bg-surface border border-outline text-success font-label text-label-sm">Connected</span>
+          </div>
+
+          <!-- Voice Preview Card with FORMOS Orb -->
+          <div class="p-xl rounded-xl bg-surface border border-outline flex flex-col sm:flex-row sm:items-center justify-between gap-lg">
+            <div class="flex items-center gap-md">
+              <div class="w-3xl h-3xl rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+                <div class="w-lg h-lg rounded-full bg-primary orb-core-pulse"></div>
+              </div>
+              <div>
+                <span class="font-label text-label-md text-primary block">Voice preview</span>
+                <p id="voice-preview-msg" class="font-body text-body-md text-on-surface">&#34;Hey, I&#39;m FORMOS. Ready for your next workout?&#34;</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <button type="button" id="preview-voice-btn" class="px-lg py-sm rounded-full bg-primary text-on-primary font-label text-label-sm">Preview voice</button>
+              <button type="button" class="px-md py-sm rounded-full bg-surface-container border border-outline text-on-surface font-label text-label-sm">Test mic</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between p-md rounded-lg bg-surface border border-outline">
+              <div>
+                <span class="font-title text-body-md text-on-surface block">Spoken repetition counting &amp; rest countdown</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Hands-free audio cues during active sets</span>
+              </div>
+              <input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary focus:ring-primary">
+            </div>
+            <div class="flex items-center justify-between p-md rounded-lg bg-surface border border-outline">
+              <div>
+                <span class="font-title text-body-md text-on-surface block">Manual microphone activation</span>
+                <span class="font-body text-body-sm text-on-surface-variant">Available now · Always-on wake-word detection is planned</span>
+              </div>
+              <span class="font-label text-label-sm text-primary">Active</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Camera & Microphone -->
+        <div id="tab-devices" class="set-panel hidden flex flex-col gap-xl">
+          <div class="flex items-center justify-between pb-lg border-b border-outline">
+            <div>
+              <h2 class="font-headline text-headline-sm text-on-surface">Camera &amp; Microphone</h2>
+              <span class="font-body text-body-sm text-on-surface-variant">Verify framing and local pose detection before starting a workout.</span>
+            </div>
+            <span class="px-md py-xs rounded-full bg-surface border border-outline text-success font-label text-label-sm">Camera &amp; mic ready</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-lg items-center">
+            <div class="md:col-span-7 relative rounded-xl overflow-hidden bg-surface border border-outline">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCyPy9og8sP7vDrYdHz7Da06PBP14nXzoDxB26YCpMuNkXr8VE3RXIoPjDC5cGa6VDJ6YLS03i_zCBQpiZnniFIC_pF-SaxLlDtgXtTogPPVLzu8GGGiYiLxeUxKT5O82v1-goEigho9NTiKGxxfKjzYrnC_i0E8gjObYTQ3GAVP4kznvQgA5owIhQW6Sl3SjDYtXsovR7Qp3C0x3t_lkw-LAhEERadlFRg7ok_otIU1UJbN6WQ" alt="Camera calibration preview" class="w-full h-auto object-cover block">
+              <span class="absolute top-md left-md px-md py-xs rounded-full bg-surface border border-outline text-primary font-label text-label-sm">Pose overlay enabled</span>
+            </div>
+            <div class="md:col-span-5 flex flex-col gap-md">
+              <div class="p-md rounded-lg bg-surface border border-outline">
+                <span class="font-label text-label-sm text-primary block mb-xs">Positioning guidance</span>
+                <ul class="font-body text-body-sm text-on-surface-variant flex flex-col gap-xs">
+                  <li>• Keep your full body within frame</li>
+                  <li>• Turn sideways for squat tracking</li>
+                  <li>• Ensure even room lighting</li>
+                </ul>
+              </div>
+              <div class="flex items-center justify-between p-md rounded-lg bg-surface border border-outline">
+                <span class="font-body text-body-sm text-on-surface">Mirror camera preview</span>
+                <input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary focus:ring-primary">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Memory & Personalization -->
+        <div id="tab-memory" class="set-panel hidden flex flex-col gap-xl">
+          <div class="pb-lg border-b border-outline">
+            <h2 class="font-headline text-headline-sm text-on-surface">Memory &amp; Personalization</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Disabling memory stops future personalization without deleting your workout history.</p>
+          </div>
+          <div class="flex items-center justify-between p-lg rounded-lg bg-surface border border-outline">
+            <div>
+              <span class="font-title text-body-md text-on-surface block">Enable personalization memory</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Save confirmed preferences and workout observations</span>
+            </div>
+            <input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary focus:ring-primary">
+          </div>
+          <a href="../memory/TrainerMemory.html" class="self-start px-xl py-md rounded-full bg-primary text-on-primary font-label text-label-md">Manage Trainer Memory</a>
+        </div>
+
+        <!-- 6. Accessibility -->
+        <div id="tab-accessibility" class="set-panel hidden flex flex-col gap-xl">
+          <div class="pb-lg border-b border-outline">
+            <h2 class="font-headline text-headline-sm text-on-surface">Accessibility</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Keep every workout control usable without voice interaction.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <label class="p-md rounded-lg bg-surface border border-outline flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Reduced motion</span>
+              <input type="checkbox" class="rounded bg-surface-container border-outline text-primary focus:ring-primary">
+            </label>
+            <label class="p-md rounded-lg bg-surface border border-outline flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Spoken coaching captions</span>
+              <input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary focus:ring-primary">
+            </label>
+            <label class="p-md rounded-lg bg-surface border border-outline flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Larger workout counters</span>
+              <input type="checkbox" checked class="rounded bg-surface-container border-outline text-primary focus:ring-primary">
+            </label>
+            <label class="p-md rounded-lg bg-surface border border-outline flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">High contrast display</span>
+              <input type="checkbox" class="rounded bg-surface-container border-outline text-primary focus:ring-primary">
+            </label>
+          </div>
+        </div>
+
+        <!-- 7. Notifications -->
+        <div id="tab-notifications" class="set-panel hidden flex flex-col gap-xl">
+          <div class="pb-lg border-b border-outline">
+            <h2 class="font-headline text-headline-sm text-on-surface">Notifications</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">No promotional alerts. Push delivery is planned for a future release.</p>
+          </div>
+          <div class="flex flex-col gap-md">
+            <div class="p-md rounded-lg bg-surface border border-outline flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Workout completion summaries</span>
+              <span class="font-label text-label-sm text-success">In-app active</span>
+            </div>
+            <div class="p-md rounded-lg bg-surface border border-outline flex items-center justify-between">
+              <span class="font-body text-body-md text-on-surface">Training consistency reminders</span>
+              <span class="font-label text-label-sm text-muted">Push planned</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. Privacy & Data -->
+        <div id="tab-privacy" class="set-panel hidden flex flex-col gap-xl">
+          <div class="pb-lg border-b border-outline">
+            <h2 class="font-headline text-headline-sm text-on-surface">Privacy &amp; Data</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Transparent handling of camera frames, voice context, and workout history.</p>
+          </div>
+          <div class="flex flex-col gap-md font-body text-body-sm text-on-surface-variant">
+            <div class="p-lg rounded-lg bg-surface border border-outline">
+              <strong class="text-on-surface block mb-xs">Local camera processing</strong>
+              Webcam frames are processed locally for pose estimation. Raw camera footage is not stored or transmitted by default.
+            </div>
+            <div class="p-lg rounded-lg bg-surface border border-outline">
+              <strong class="text-on-surface block mb-xs">Conversational AI context</strong>
+              Voice or text prompts and relevant workout context may be sent to the configured AI service when you interact with FORMOS.
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-md pt-sm">
+            <button type="button" class="px-lg py-sm rounded-full bg-surface border border-outline text-on-surface font-label text-label-sm">Export workout data (Planned)</button>
+            <button type="button" id="open-del-hist" class="px-lg py-sm rounded-full bg-surface border border-outline text-error font-label text-label-sm">Delete workout history</button>
+          </div>
+        </div>
+
+        <!-- 9. Account -->
+        <div id="tab-account" class="set-panel hidden flex flex-col gap-xl">
+          <div class="pb-lg border-b border-outline">
+            <h2 class="font-headline text-headline-sm text-on-surface">Account</h2>
+            <span class="font-body text-body-sm text-on-surface-variant">Signed in as dwarak@formos.app</span>
+          </div>
+          <a href="../landing/FormosLanding.html" class="self-start px-xl py-sm rounded-full bg-surface border border-outline text-error font-label text-label-md">Sign out</a>
+        </div>
+
+        <!-- 10. About FORMOS (Includes Discreet Developer Diagnostics Entry Point) -->
+        <div id="tab-about" class="set-panel hidden flex flex-col gap-xl">
+          <div class="pb-lg border-b border-outline">
+            <h2 class="font-headline text-headline-sm text-on-surface">About FORMOS</h2>
+            <span class="font-body text-body-sm text-on-surface-variant">Version 1.0.0-proto · Athletic Conversational Intelligence</span>
+          </div>
+
+          <div class="p-lg rounded-lg bg-surface border border-outline flex flex-col gap-sm">
+            <span class="font-label text-label-md text-on-surface">Supported exercise tracking</span>
+            <ul class="font-body text-body-sm text-on-surface-variant flex flex-col gap-xs">
+              <li>• <strong class="text-primary">Bodyweight Squat:</strong> Automatic camera tracking</li>
+              <li>• <strong class="text-on-surface">Reverse Lunge:</strong> Manual tracking</li>
+              <li>• <strong class="text-on-surface">Glute Bridge:</strong> Manual tracking (automatic planned)</li>
+            </ul>
+          </div>
+
+          <!-- Discreet Developer Entry Point -->
+          <div class="pt-md border-t border-outline-variant flex items-center justify-between">
+            <span class="font-body text-body-sm text-muted">Developer &amp; hackathon validation tools</span>
+            <a href="../diagnostics/TechnicalDiagnostics.html" class="px-lg py-sm rounded-full bg-surface border border-outline hover:border-primary font-label text-label-sm text-on-surface">
+              Open Technical Diagnostics →
+            </a>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Data Deletion Confirmation Modal -->
+  <div id="priv-del-modal" class="hidden fixed inset-0 z-50 bg-surface/80 flex items-center justify-center p-xl" role="dialog" aria-modal="true">
+    <div class="bg-surface-container border border-outline rounded-xl p-2xl max-w-md w-full flex flex-col gap-lg">
+      <h2 class="font-headline text-headline-sm text-on-surface">Delete all workout history?</h2>
+      <p class="font-body text-body-md text-on-surface-variant">
+        This permanently removes recorded sessions and personal records. Your Trainer Memory preferences can be managed separately.
+      </p>
+      <div class="flex items-center justify-end gap-md pt-sm">
+        <button type="button" id="cancel-priv-del" class="px-lg py-md rounded-full bg-surface border border-outline text-on-surface font-label text-label-md">Cancel</button>
+        <button type="button" id="confirm-priv-del" class="px-xl py-md rounded-full bg-error text-on-error font-label text-label-md">Delete history</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('app-sidebar');
+      if (mobileBtn && sidebar) {
+        mobileBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      const tabs = document.querySelectorAll('.set-tab');
+      const panels = document.querySelectorAll('.set-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const id = tab.getAttribute('data-tab');
+          panels.forEach(function (p) { p.classList.add('hidden'); });
+          document.getElementById('tab-' + id).classList.remove('hidden');
+          tabs.forEach(function (t) {
+            t.className = 'set-tab text-left px-lg py-md rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface font-label text-label-md';
+          });
+          tab.className = 'set-tab text-left px-lg py-md rounded-lg bg-surface-container text-primary font-label text-label-md';
+        });
+      });
+
+      const toast = document.getElementById('settings-save-toast');
+      document.querySelectorAll('.save-settings-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toast.classList.remove('hidden');
+          setTimeout(function () { toast.classList.add('hidden'); }, 2200);
+        });
+      });
+
+      const modal = document.getElementById('priv-del-modal');
+      const openDel = document.getElementById('open-del-hist');
+      if (openDel) openDel.addEventListener('click', function () { modal.classList.remove('hidden'); });
+      document.getElementById('cancel-priv-del').addEventListener('click', function () { modal.classList.add('hidden'); });
+      document.getElementById('confirm-priv-del').addEventListener('click', function () { modal.classList.add('hidden'); });
+    })();
+  </script>
+
+
+</body></html>

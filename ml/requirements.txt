@@ -1,0 +1,4 @@
+# Python 3.10+ dependencies verified in workspace environment
+numpy>=2.0,<3.0
+pandas>=2.2,<3.0
+scikit-learn>=1.5,<2.0

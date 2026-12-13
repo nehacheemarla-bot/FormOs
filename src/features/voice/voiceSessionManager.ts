@@ -1,3 +1,5 @@
+import { getLatestAccessToken } from '../auth/authService';
+import { buildVoiceWsUrl } from '../../app/runtimeConfig';
 import type { ToolExecutionResult } from '../agent/toolSchemas';
 import type { WorkoutContext } from '../agent/workoutContext';
 import {
@@ -40,16 +42,14 @@ export interface VoiceSessionDependencies {
   wsUrl?: string;
   createWebSocket?: (url: string) => VoiceWebSocketLike;
   createAudioIO?: () => VoiceAudioIO;
+  connectTimeoutMs?: number;
 }
 
 const WS_OPEN = 1;
+const DEFAULT_CONNECT_TIMEOUT_MS = 12_000;
 
 export function buildDefaultVoiceWsUrl(): string {
-  if (typeof window === 'undefined') {
-    return 'ws://localhost:5173/api/voice/ws';
-  }
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}/api/voice/ws`;
+  return buildVoiceWsUrl();
 }
 
 /**
@@ -61,6 +61,7 @@ export class VoiceSessionManager {
   private readonly wsUrl: string;
   private readonly createWebSocket: (url: string) => VoiceWebSocketLike;
   private readonly createAudioIO: () => VoiceAudioIO;
+  private readonly connectTimeoutMs: number;
 
   private state: VoiceConnectionState = 'disconnected';
   private ws: VoiceWebSocketLike | null = null;
@@ -71,6 +72,8 @@ export class VoiceSessionManager {
   private transcriptSeq = 0;
   private toolQueue: Promise<void> = Promise.resolve();
   private cancelledToolIds = new Set<string>();
+  private processedToolIds = new Set<string>();
+  private captureStarted = false;
 
   constructor(callbacks: VoiceSessionCallbacks, deps: VoiceSessionDependencies = {}) {
     this.callbacks = callbacks;
@@ -78,6 +81,7 @@ export class VoiceSessionManager {
     this.createWebSocket =
       deps.createWebSocket ?? ((url) => new WebSocket(url) as unknown as VoiceWebSocketLike);
     this.createAudioIO = deps.createAudioIO ?? (() => new BrowserVoiceAudioIO());
+    this.connectTimeoutMs = Math.max(100, deps.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS);
   }
 
   getState(): VoiceConnectionState {
@@ -194,6 +198,15 @@ export class VoiceSessionManager {
   }
 
   private enqueueToolCall(call: IncomingToolCall, opId: number): void {
+    if (this.processedToolIds.has(call.id)) {
+      this.callbacks.onDiagnostic?.(
+        'warn',
+        `Ignored duplicate/replayed tool call "${call.name}" (${call.id}).`,
+      );
+      return;
+    }
+    this.processedToolIds.add(call.id);
+
     this.toolQueue = this.toolQueue.then(async () => {
       if (opId !== this.operationId || this.cancelledToolIds.has(call.id)) {
         this.cancelledToolIds.delete(call.id);
@@ -237,6 +250,8 @@ export class VoiceSessionManager {
 
   private async cleanupResources(sendDisconnectFrame: boolean): Promise<void> {
     this.cancelledToolIds.clear();
+    this.processedToolIds.clear();
+    this.captureStarted = false;
     const socket = this.ws;
     this.ws = null;
     if (socket) {
@@ -320,12 +335,30 @@ export class VoiceSessionManager {
 
     return new Promise<boolean>((resolve) => {
       let settled = false;
+      let connectTimer: ReturnType<typeof setTimeout> | null = null;
       const finish = (ok: boolean) => {
+        if (connectTimer !== null) {
+          clearTimeout(connectTimer);
+          connectTimer = null;
+        }
         if (!settled) {
           settled = true;
           resolve(ok);
         }
       };
+
+      connectTimer = setTimeout(() => {
+        if (settled || opId !== this.operationId) return;
+        this.setError({
+          code: 'connection_failed',
+          message:
+            'Gemini Live connection timed out waiting for session handshake. Check backend health and try again.',
+        });
+        this.setState('error');
+        this.callbacks.onDiagnostic?.('error', 'Gemini Live WebSocket handshake timed out.');
+        void this.cleanupResources(false);
+        finish(false);
+      }, this.connectTimeoutMs);
 
       const ws = this.createWebSocket(this.wsUrl);
       this.ws = ws;
@@ -334,6 +367,11 @@ export class VoiceSessionManager {
         if (opId !== this.operationId) {
           void this.cleanupResources(false);
           finish(false);
+          return;
+        }
+        const token = getLatestAccessToken();
+        if (token) {
+          this.sendClientMessage({ type: 'auth', accessToken: token });
         }
       };
 
@@ -349,17 +387,27 @@ export class VoiceSessionManager {
 
         switch (msg.type) {
           case 'status': {
-            if (msg.state === 'connected') {
+            if (msg.state === 'reconnecting') {
+              audioIO.clearPlayback();
+              this.setState('reconnecting');
+              this.callbacks.onDiagnostic?.(
+                'warn',
+                msg.reason || 'Gemini Live credential failover in progress; reconnecting...',
+              );
+            } else if (msg.state === 'connected') {
               this.setState('connected');
               try {
-                await audioIO.startCapture((base64Pcm16) => {
-                  if (opId !== this.operationId) return;
-                  this.sendClientMessage({
-                    type: 'audio_chunk',
-                    data: base64Pcm16,
-                    mimeType: VOICE_INPUT_MIME_TYPE,
+                if (!this.captureStarted) {
+                  this.captureStarted = true;
+                  await audioIO.startCapture((base64Pcm16) => {
+                    if (opId !== this.operationId) return;
+                    this.sendClientMessage({
+                      type: 'audio_chunk',
+                      data: base64Pcm16,
+                      mimeType: VOICE_INPUT_MIME_TYPE,
+                    });
                   });
-                });
+                }
                 if (opId !== this.operationId) {
                   finish(false);
                   return;
@@ -368,6 +416,7 @@ export class VoiceSessionManager {
                 this.callbacks.onDiagnostic?.('info', 'Gemini Live voice session active (listening).');
                 finish(true);
               } catch (err) {
+                this.captureStarted = false;
                 const classified = classifyMicrophoneError(err);
                 this.setError(classified);
                 this.setState('error');
