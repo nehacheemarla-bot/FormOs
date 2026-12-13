@@ -91,29 +91,96 @@ async function parseValidatedJsonRequest<TSchema extends z.ZodTypeAny>(
   res: ServerResponse,
   schema: TSchema,
 ): Promise<z.infer<TSchema> | null> {
-  const bodyResult = await readJsonBodyWithLimit(req, MAX_PROFILE_REQUEST_BYTES);
-  if (!bodyResult.ok) {
-    sendJson(
-      res,
-      bodyResult.status,
-      {
-        error: bodyResult.code,
-        message: bodyResult.message,
-      },
-      bodyResult.status === 413 ? { Connection: 'close' } : undefined,
-    );
-    return null;
-  }
-
   let parsedJson: unknown;
-  try {
-    parsedJson = JSON.parse(bodyResult.raw);
-  } catch {
-    sendJson(res, 400, {
-      error: 'INVALID_JSON',
-      message: 'Request body must be valid JSON.',
-    });
-    return null;
+  const reqWithPreparsedBody = req as IncomingMessage & { body?: unknown };
+
+  // Support serverless runtimes (such as Vercel Node Functions) that pre-parse req.body
+  // and drain the request stream before invoking the handler.
+  if (reqWithPreparsedBody.body !== undefined) {
+    if (typeof reqWithPreparsedBody.body === 'string') {
+      if (Buffer.byteLength(reqWithPreparsedBody.body, 'utf8') > MAX_PROFILE_REQUEST_BYTES) {
+        sendJson(
+          res,
+          413,
+          {
+            error: 'PAYLOAD_TOO_LARGE',
+            message: `Request body exceeds the ${MAX_PROFILE_REQUEST_BYTES}-byte limit.`,
+          },
+          { Connection: 'close' },
+        );
+        return null;
+      }
+      try {
+        parsedJson = JSON.parse(reqWithPreparsedBody.body);
+      } catch {
+        sendJson(res, 400, {
+          error: 'INVALID_JSON',
+          message: 'Request body must be valid JSON.',
+        });
+        return null;
+      }
+    } else if (Buffer.isBuffer(reqWithPreparsedBody.body)) {
+      if (reqWithPreparsedBody.body.length > MAX_PROFILE_REQUEST_BYTES) {
+        sendJson(
+          res,
+          413,
+          {
+            error: 'PAYLOAD_TOO_LARGE',
+            message: `Request body exceeds the ${MAX_PROFILE_REQUEST_BYTES}-byte limit.`,
+          },
+          { Connection: 'close' },
+        );
+        return null;
+      }
+      try {
+        parsedJson = JSON.parse(reqWithPreparsedBody.body.toString('utf8'));
+      } catch {
+        sendJson(res, 400, {
+          error: 'INVALID_JSON',
+          message: 'Request body must be valid JSON.',
+        });
+        return null;
+      }
+    } else {
+      const approxBytes = Buffer.byteLength(JSON.stringify(reqWithPreparsedBody.body), 'utf8');
+      if (approxBytes > MAX_PROFILE_REQUEST_BYTES) {
+        sendJson(
+          res,
+          413,
+          {
+            error: 'PAYLOAD_TOO_LARGE',
+            message: `Request body exceeds the ${MAX_PROFILE_REQUEST_BYTES}-byte limit.`,
+          },
+          { Connection: 'close' },
+        );
+        return null;
+      }
+      parsedJson = reqWithPreparsedBody.body;
+    }
+  } else {
+    const bodyResult = await readJsonBodyWithLimit(req, MAX_PROFILE_REQUEST_BYTES);
+    if (!bodyResult.ok) {
+      sendJson(
+        res,
+        bodyResult.status,
+        {
+          error: bodyResult.code,
+          message: bodyResult.message,
+        },
+        bodyResult.status === 413 ? { Connection: 'close' } : undefined,
+      );
+      return null;
+    }
+
+    try {
+      parsedJson = JSON.parse(bodyResult.raw);
+    } catch {
+      sendJson(res, 400, {
+        error: 'INVALID_JSON',
+        message: 'Request body must be valid JSON.',
+      });
+      return null;
+    }
   }
 
   const validated = schema.safeParse(parsedJson);

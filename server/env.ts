@@ -27,7 +27,16 @@ export function getAllowedOrigins(env: ServerEnv): string[] {
     .split(',')
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-  return Array.from(new Set([env.CLIENT_ORIGIN, ...extra]));
+  const vercelOrigins: string[] = [];
+  if (typeof process !== 'undefined' && process.env) {
+    if (process.env.VERCEL_URL) {
+      vercelOrigins.push(`https://${process.env.VERCEL_URL.trim()}`);
+    }
+    if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+      vercelOrigins.push(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`);
+    }
+  }
+  return Array.from(new Set([env.CLIENT_ORIGIN, ...extra, ...vercelOrigins]));
 }
 
 export type ServerEnv = z.infer<typeof ServerEnvSchema>;
